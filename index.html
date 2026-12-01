@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
   <style>
     :root {
@@ -47,12 +49,10 @@
       background: #0b0e14;
     }
 
-    /* API anahtarsız koyu harita: yalnızca tile katmanına CSS filtresi */
     #map.dark-map-tiles .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(94%) saturate(80%);
     }
 
-    /* Leaflet koyu tema özelleştirmeleri */
     .leaflet-popup-content-wrapper {
       background: var(--panel-solid);
       color: var(--text);
@@ -85,7 +85,6 @@
     }
     .leaflet-control-attribution a { color: var(--accent-2) !important; }
 
-    /* Üst Bar */
     .topbar {
       position: fixed;
       top: 12px;
@@ -118,20 +117,25 @@
       background: var(--accent-2);
       box-shadow: 0 0 12px var(--accent-2);
     }
-    .brand h1 {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
     .brand h1 span { color: var(--accent-2); }
 
-    /* Arama Çubuğu */
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 220px;
-      max-width: 340px;
+    .sync-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(46, 229, 157, 0.14);
+      border: 1px solid rgba(46, 229, 157, 0.4);
+      color: var(--ok);
     }
+    .sync-badge.local {
+      background: rgba(255, 183, 3, 0.14);
+      border-color: rgba(255, 183, 3, 0.4);
+      color: var(--warn);
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 340px; }
     .search-box {
       display: flex;
       align-items: center;
@@ -188,7 +192,6 @@
       white-space: nowrap;
     }
 
-    /* Kontrol Grupları */
     .toolbar-group {
       display: flex;
       align-items: center;
@@ -243,12 +246,8 @@
       color: var(--accent-2);
     }
     .btn-cyan:hover { background: rgba(0, 229, 255, 0.24); }
-    .btn-outline {
-      border-color: var(--border);
-      background: rgba(255,255,255,0.04);
-    }
+    .btn-outline { border-color: var(--border); background: rgba(255,255,255,0.04); }
 
-    /* Dil Seçici (Sağ Üst) */
     .lang-switch {
       display: inline-flex;
       align-items: center;
@@ -269,14 +268,9 @@
       padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
-      transition: 0.15s;
     }
-    .lang-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
+    .lang-btn.active { background: var(--accent); color: #fff; }
 
-    /* Alt Kontroller */
     .bottom-left {
       position: fixed;
       bottom: 24px;
@@ -310,14 +304,13 @@
     }
     .heat-subbar.open { display: flex; }
 
-    /* Konum Tanı Şeridi */
     .geo-banner {
       position: fixed;
       top: 72px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1050;
-      max-width: min(560px, calc(100vw - 24px));
+      max-width: min(580px, calc(100vw - 24px));
       background: rgba(24, 18, 32, 0.96);
       border: 1px solid rgba(255, 183, 3, 0.55);
       border-radius: 12px;
@@ -330,16 +323,8 @@
       gap: 10px;
     }
     .geo-banner.open { display: flex; }
-    .geo-banner-close {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 16px;
-      line-height: 1;
-    }
+    .geo-banner-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; }
 
-    /* Harita Seçim Modu Bandı */
     .pick-banner {
       position: fixed;
       top: 74px;
@@ -361,7 +346,6 @@
     }
     .pick-banner.open { display: flex; }
 
-    /* Özel Pinler */
     .cluster-pin {
       position: relative;
       display: flex;
@@ -376,9 +360,7 @@
       color: #fff;
       border: 2px solid rgba(255,255,255,0.85);
       box-shadow: 0 6px 20px rgba(0,0,0,0.55);
-      transition: transform 0.15s ease;
     }
-    .cluster-pin:hover { transform: scale(1.12); }
     .cluster-count {
       position: absolute;
       top: -6px;
@@ -391,7 +373,6 @@
       border-radius: 999px;
       line-height: 1.2;
     }
-
     .user-radar {
       width: 18px;
       height: 18px;
@@ -414,280 +395,86 @@
       100% { transform: scale(1.8); opacity: 0; }
     }
 
-    /* Popup İçi */
-    .pop-head {
-      padding: 14px 16px 10px;
-      background: linear-gradient(180deg, rgba(124,92,255,0.18), transparent);
-      border-bottom: 1px solid var(--border);
-    }
+    .pop-head { padding: 14px 16px 10px; background: linear-gradient(180deg, rgba(124,92,255,0.18), transparent); border-bottom: 1px solid var(--border); }
     .pop-title { font-size: 15px; font-weight: 800; padding-right: 18px; }
-    .pop-sub {
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .risk-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .pop-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 8px 12px 0;
-    }
-    .pop-tab {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .pop-tab.active {
-      background: rgba(124,92,255,0.28);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .pop-sub { margin-top: 4px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .risk-pill { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .pop-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 12px 0; }
+    .pop-tab { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 5px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .pop-tab.active { background: rgba(124,92,255,0.28); border-color: var(--accent); color: #fff; }
     .pop-body { padding: 12px 14px 14px; }
-    .tier-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .tier-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
-    }
+    .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tier-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
     .tier-card-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
     .tier-card-val { font-size: 12px; font-weight: 800; margin-top: 3px; }
-    .tier-card-psl {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
-      color: var(--accent-2);
-      margin-top: 2px;
-    }
+    .tier-card-psl { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--accent-2); margin-top: 2px; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .tag-chip {
-      font-size: 10.5px;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: #dce4f5;
-    }
-    .pop-note {
-      font-size: 12px;
-      color: #cfd8ea;
-      background: rgba(255,255,255,0.04);
-      border-left: 3px solid var(--accent);
-      padding: 7px 9px;
-      border-radius: 6px;
-      margin-bottom: 10px;
-      line-height: 1.4;
-    }
-    .pop-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .tag-chip { font-size: 10.5px; padding: 3px 7px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.08); color: #dce4f5; }
+    .pop-note { font-size: 12px; color: #cfd8ea; background: rgba(255,255,255,0.04); border-left: 3px solid var(--accent); padding: 7px 9px; border-radius: 6px; margin-bottom: 10px; line-height: 1.4; }
+    .pop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pop-actions .full { grid-column: 1 / -1; }
     .pop-btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 7px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); border-radius: 9px;
+      padding: 7px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
+      text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 5px;
     }
     .pop-btn:hover { background: rgba(255,255,255,0.1); }
     .pop-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .pop-btn.gmaps { background: rgba(46, 229, 157, 0.14); border-color: rgba(46, 229, 157, 0.45); color: var(--ok); }
 
-    /* Modallar */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 6, 10, 0.78);
-      backdrop-filter: blur(8px);
-      z-index: 2000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(4, 6, 10, 0.78); backdrop-filter: blur(8px);
+      z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--panel-solid);
-      border: 1px solid rgba(124, 92, 255, 0.35);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: var(--panel-solid); border: 1px solid rgba(124, 92, 255, 0.35);
+      border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { font-size: 18px; font-weight: 800; }
-    .close-x {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 22px;
-      cursor: pointer;
-    }
+    .close-x { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
 
     .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     .form-control {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 13px;
-      outline: none;
+      width: 100%; background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 13px; outline: none;
     }
     .form-control:focus { border-color: var(--accent); }
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tag-picker { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag-toggle {
-      padding: 5px 10px;
-      font-size: 11.5px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
+      padding: 5px 10px; font-size: 11.5px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
     }
-    .tag-toggle.selected {
-      background: rgba(124, 92, 255, 0.25);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .tag-toggle.selected { background: rgba(124, 92, 255, 0.25); border-color: var(--accent); color: #fff; }
     .loc-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      padding: 8px 10px;
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid rgba(0, 229, 255, 0.25);
-      border-radius: 10px;
-      color: var(--accent-2);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 8px 10px;
+      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 10px; color: var(--accent-2); display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
 
-    /* Saha Akışı Çekmecesi */
     .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(380px, 92vw);
-      background: var(--panel-solid);
-      border-left: 1px solid var(--border);
-      z-index: 1900;
-      transform: translateX(100%);
-      transition: transform 0.22s ease;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw);
+      background: var(--panel-solid); border-left: 1px solid var(--border); z-index: 1900;
+      transform: translateX(100%); transition: transform 0.22s ease; display: flex; flex-direction: column; box-shadow: var(--shadow);
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-head {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .drawer-body {
-      padding: 12px;
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .feed-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
+    .drawer-head { padding: 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .feed-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; }
     .feed-card:hover { border-color: var(--accent); }
 
-    /* Sözlük Tablosu */
-    .glossary-row {
-      display: grid;
-      grid-template-columns: 78px 1fr;
-      gap: 10px;
-      padding: 9px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 12.5px;
-    }
+    .glossary-row { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12.5px; }
     .glossary-row:last-child { border-bottom: none; }
 
-    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--panel-solid);
-      border: 1px solid var(--accent-2);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      z-index: 2500;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.2s ease;
-      box-shadow: var(--shadow);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--panel-solid); border: 1px solid var(--accent-2); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      z-index: 2500; opacity: 0; pointer-events: none; transition: 0.2s ease; box-shadow: var(--shadow);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -701,11 +488,11 @@
 
   <div id="map" class="dark-map-tiles"></div>
 
-  <!-- Üst Bar -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-dot"></div>
       <h1>mogg<span>Finder</span></h1>
+      <span class="sync-badge local" id="syncBadge">LOCAL</span>
     </div>
 
     <div class="search-wrap">
@@ -730,7 +517,6 @@
         <button class="btn btn-primary" id="btnOpenReport">＋ <span data-i18n="btn_report">Bölge Bildir</span></button>
       </div>
 
-      <!-- Sağ Üst Dil Seçici -->
       <div class="lang-switch" role="group" aria-label="Language Switcher">
         <button class="lang-btn active" id="langTR" data-lang="tr">TR</button>
         <button class="lang-btn" id="langEN" data-lang="en">EN</button>
@@ -738,19 +524,16 @@
     </div>
   </header>
 
-  <!-- GPS Tanı Bilgi Şeridi -->
   <div class="geo-banner" id="geoBanner">
     <div id="geoBannerText"></div>
     <button class="geo-banner-close" id="geoBannerClose">×</button>
   </div>
 
-  <!-- Haritadan Nokta Seçim Bandı -->
   <div class="pick-banner" id="pickBanner">
     <span id="pickBannerText">Haritada bir noktaya tıkla</span>
     <button class="btn btn-outline" id="btnCancelPick" data-i18n="btn_cancel">İptal</button>
   </div>
 
-  <!-- Sol Alt: Katman Seçici & Isı Haritası Modu -->
   <div class="bottom-left">
     <div class="heat-subbar" id="heatSubbar">
       <span style="color:var(--muted);padding:0 4px;" data-i18n="heat_weight">Ağırlık:</span>
@@ -765,7 +548,6 @@
     </div>
   </div>
 
-  <!-- Sağ Alt: Konum Kontrolleri -->
   <div class="bottom-right">
     <div class="toolbar-group">
       <button class="btn btn-cyan" id="btnLocateGps">🎯 <span data-i18n="btn_gps">GPS Konumum</span></button>
@@ -774,7 +556,6 @@
     </div>
   </div>
 
-  <!-- Açılış Konum Modalı -->
   <div class="modal-backdrop open" id="introModal">
     <div class="modal">
       <div class="modal-header">
@@ -801,7 +582,6 @@
     </div>
   </div>
 
-  <!-- Bölge Bildir Modalı -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -823,7 +603,7 @@
 
         <div class="form-group">
           <label for="repName" data-i18n="lbl_place">Mekan / Semt Adı</label>
-          <input id="repName" class="form-control" required data-i18n-placeholder="ph_place" placeholder="Örn: Bebek Sahil, Moda Parkı..." />
+          <input id="repName" class="form-control" required data-i18n-placeholder="ph_place" placeholder="Örn: Bebek Kahve, Moda Parkı..." />
         </div>
 
         <div class="form-row-3">
@@ -858,7 +638,6 @@
     </div>
   </div>
 
-  <!-- Tier Sözlüğü Modalı -->
   <div class="modal-backdrop" id="glossaryModal">
     <div class="modal">
       <div class="modal-header">
@@ -869,7 +648,6 @@
     </div>
   </div>
 
-  <!-- Saha Akışı Çekmecesi -->
   <aside class="drawer" id="feedDrawer">
     <div class="drawer-head">
       <strong style="font-size:15px;" data-i18n="feed_title">Canlı Saha Akışı</strong>
@@ -880,11 +658,47 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
-    /* ============================
-       1. DİL & ÇEVİRİ SÖZLÜĞÜ (TR / EN)
-       ============================ */
+    (function loadLeafletWithFallback() {
+      const urls = [
+        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'
+      ];
+      let idx = 0;
+      function tryNext() {
+        if (window.L) return;
+        if (idx >= urls.length) {
+          window.__leafletLoadFailed = true;
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = urls[idx++];
+        s.async = false;
+        s.onload = () => {
+          if (typeof window.initMoggFinderMap === 'function') {
+            window.initMoggFinderMap();
+          }
+        };
+        s.onerror = tryNext;
+        document.head.appendChild(s);
+      }
+      tryNext();
+    })();
+  </script>
+
+  <script>
+    /* =====================================================================
+       SUPABASE BAĞLANTISI
+       1) Supabase > Settings > Data API altındaki Project URL değerini aşağıya yapıştırın.
+       2) Publishable key aşağıya tanımlandı (Secret key kesinlikle buraya yazılmaz).
+       ===================================================================== */
+    const SHARED_CONFIG = {
+      supabaseUrl: 'BURAYA_PROJECT_URL_YAPISTIRIN', // örn: 'https://abcdefghijklm.supabase.co'
+      publishableKey: 'sb_publishable_ODQD4fSV8iOFxs-lLLAfdg_qrPsR3hZ',
+      table: 'reports'
+    };
+
     const I18N = {
       tr: {
         search_placeholder: 'Semt, mekan veya bölge ara...',
@@ -914,7 +728,7 @@
         btn_use_my_loc: 'Konumum',
         btn_pick_on_map: 'Haritadan Seç',
         lbl_place: 'Mekan / Semt Adı',
-        ph_place: 'Örn: Bebek Sahil, Moda Parkı...',
+        ph_place: 'Örn: Bebek Kahve, Moda Parkı...',
         lbl_min_tier: 'En Düşük Tier',
         lbl_avg_tier: 'Ortalama Tier',
         lbl_max_tier: 'En Yüksek (Apex)',
@@ -942,10 +756,12 @@
         toast_ip_ok: 'IP tabanlı yaklaşık konum ayarlandı.',
         toast_ip_fail: 'IP konumu alınamadı, haritadan manuel seçebilirsin.',
         toast_loc_manual: 'Konumun haritada güncellendi.',
-        toast_report_added: 'Saha bildirimi kaydedildi.',
+        toast_report_added: 'Saha bildirimi buluta kaydedildi.',
         toast_based: 'Onay (+1 Based) kaydedildi.',
         toast_need_coords: 'Lütfen önce haritadan veya konumundan bir nokta seç.',
-        search_local: 'Kayıtlı Bölge',
+        toast_local_only: 'Project URL girilmediği için kayıt şimdilik lokal tutuldu.',
+        toast_db_err: 'Bulut senkronizasyon hatası (RLS veya URL kontrol edin).',
+        search_local: 'Kayıtlı Mekan',
         search_osm: 'Harita Sonucu',
         search_empty: 'Sonuç bulunamadı.',
         search_pop_report: 'Burayı Bildir',
@@ -953,13 +769,14 @@
         src_gps: 'Tarayıcı GPS',
         src_ip: 'IP Yaklaşık',
         src_manual: 'Manuel Seçim',
+        leaflet_blocked: 'Leaflet harita kütüphanesi ağ/güvenlik duvarı nedeniyle yüklenemedi (L is not defined).',
         geo_err_unsupported: 'Tarayıcın Geolocation API desteklemiyor.',
-        geo_err_insecure: 'Tarayıcı konum isteğini güvensiz bağlantı nedeniyle reddetti. Dosyayı doğrudan HTTPS veya http://localhost üzerinden açmalısın. IP konumuna geçiliyor...',
-        geo_err_iframe: 'Tarayıcı konum penceresi gömülü önizleme (iframe Permissions-Policy) tarafından engellendiği için anında reddedildi. Gerçek GPS izni için dosyayı localhost veya HTTPS üzerinde doğrudan aç. IP konumuna geçiliyor...',
-        geo_err_denied: 'Bu site için tarayıcı konum izni "Engelli" durumda. Adres çubuğundaki kilit/ayar simgesinden Konum iznini "Sor" veya "İzin Ver" yapıp tekrar dene. IP konumuna geçiliyor...',
-        geo_err_user_denied: 'Konum izni reddedildi. IP tabanlı yaklaşık konuma geçiliyor...',
-        geo_err_unavailable: 'Cihaz konumu belirlenemedi. IP tabanlı yaklaşık konuma geçiliyor...',
-        geo_err_timeout: 'Konum isteği zaman aşımına uğradı. IP tabanlı yaklaşık konuma geçiliyor...',
+        geo_err_insecure: 'Güvensiz bağlam (file:// veya HTTP). GPS için localhost veya HTTPS gerekir. IP konumuna geçiliyor...',
+        geo_err_iframe: 'iframe kısıtı nedeniyle konum penceresi engellendi. IP konumuna geçiliyor...',
+        geo_err_denied: 'Tarayıcıda konum izni Engelli. IP konumuna geçiliyor...',
+        geo_err_user_denied: 'Konum izni reddedildi. IP konumuna geçiliyor...',
+        geo_err_unavailable: 'Cihaz konumu belirlenemedi. IP konumuna geçiliyor...',
+        geo_err_timeout: 'Konum isteği zaman aşımına uğradı. IP konumuna geçiliyor...',
         geo_err_generic: 'Tarayıcı konumu alınamadı. IP konumuna geçiliyor...'
       },
       en: {
@@ -990,7 +807,7 @@
         btn_use_my_loc: 'My Location',
         btn_pick_on_map: 'Pick on Map',
         lbl_place: 'Venue / District Name',
-        ph_place: 'e.g. Bebek Coast, Moda Park...',
+        ph_place: 'e.g. Bebek Coffee, Moda Park...',
         lbl_min_tier: 'Lowest Tier',
         lbl_avg_tier: 'Average Tier',
         lbl_max_tier: 'Highest (Apex)',
@@ -1018,10 +835,12 @@
         toast_ip_ok: 'Approximate IP location set.',
         toast_ip_fail: 'IP location failed; you can pick a spot manually.',
         toast_loc_manual: 'Your map location was updated.',
-        toast_report_added: 'Field report saved.',
+        toast_report_added: 'Field report saved to cloud.',
         toast_based: 'Verification (+1 Based) saved.',
         toast_need_coords: 'Please select a location on the map first.',
-        search_local: 'Saved Zone',
+        toast_local_only: 'Project URL missing; saved locally for now.',
+        toast_db_err: 'Cloud sync error (check Project URL or RLS policy).',
+        search_local: 'Saved Venue',
         search_osm: 'Map Result',
         search_empty: 'No results found.',
         search_pop_report: 'Report Here',
@@ -1029,70 +848,74 @@
         src_gps: 'Browser GPS',
         src_ip: 'IP Approx',
         src_manual: 'Manual Pin',
-        geo_err_unsupported: 'Your browser does not support the Geolocation API.',
-        geo_err_insecure: 'Browser blocked geolocation because this page is not in a secure context. Open it over HTTPS or http://localhost. Falling back to IP location...',
-        geo_err_iframe: 'Browser geolocation prompt was blocked immediately by an embedded iframe Permissions-Policy. Open index.html directly via localhost or HTTPS for GPS. Falling back to IP location...',
-        geo_err_denied: 'Location permission is currently set to "Blocked" for this site. Change it in your browser site settings and retry. Falling back to IP location...',
-        geo_err_user_denied: 'Location permission was declined. Falling back to IP location...',
-        geo_err_unavailable: 'Device position is unavailable. Falling back to IP location...',
-        geo_err_timeout: 'Location request timed out. Falling back to IP location...',
-        geo_err_generic: 'Could not obtain browser location. Falling back to IP location...'
+        leaflet_blocked: 'Leaflet map library could not load due to network/firewall blocks (L is not defined).',
+        geo_err_unsupported: 'Geolocation API not supported.',
+        geo_err_insecure: 'Insecure context (file:// or HTTP). Falling back to IP location...',
+        geo_err_iframe: 'Blocked by iframe policy. Falling back to IP location...',
+        geo_err_denied: 'Location permission blocked in browser. Falling back to IP location...',
+        geo_err_user_denied: 'Location permission denied. Falling back to IP location...',
+        geo_err_unavailable: 'Position unavailable. Falling back to IP location...',
+        geo_err_timeout: 'Location timed out. Falling back to IP location...',
+        geo_err_generic: 'Could not get browser location. Falling back to IP location...'
       }
     };
 
     const TIERS = [
-      { id: 1, name: 'Sub-3', psl: 2.0, color: '#64748b', tr: 'Skalanın en alt dilimi, düşük kemik yapısı/simetri.', en: 'Bottom percentile of facial harmony and bone structure.' },
-      { id: 2, name: 'LTN', psl: 3.2, color: '#3b82f6', tr: 'Low-Tier Normie: Ortalama altı görünüm.', en: 'Low-Tier Normie: Below average facial/frame stats.' },
-      { id: 3, name: 'MTN', psl: 4.3, color: '#10b981', tr: 'Mid-Tier Normie: Standart sokak ortalaması.', en: 'Mid-Tier Normie: Standard everyday street average.' },
-      { id: 4, name: 'HTN', psl: 5.2, color: '#f59e0b', tr: 'High-Tier Normie: Ortalamanın belirgin üstü, bakımlı.', en: 'High-Tier Normie: Noticeably above average, well-groomed.' },
-      { id: 5, name: 'Chadlite', psl: 5.9, color: '#f97316', tr: 'Üst dilim, çoğu ortamda rahatça öne çıkan profil.', en: 'Upper tier; stands out easily in most venues.' },
-      { id: 6, name: 'Chad', psl: 6.5, color: '#ec4899', tr: 'Üst düzey kemik yapısı, boy ve çerçeve kombinasyonu.', en: 'Elite bone structure, height, and frame combination.' },
-      { id: 7, name: 'Gigachad', psl: 7.0, color: '#a855f7', tr: 'Apex: Mekanı tek başına domine eden nadir profil.', en: 'Apex outlier dominating the entire venue.' }
+      { id: 1, name: 'Sub-3', psl: 2.0, color: '#64748b', tr: 'Skalanın en alt dilimi.', en: 'Bottom percentile.' },
+      { id: 2, name: 'LTN', psl: 3.2, color: '#3b82f6', tr: 'Low-Tier Normie: Ortalama altı görünüm.', en: 'Low-Tier Normie: Below average.' },
+      { id: 3, name: 'MTN', psl: 4.3, color: '#10b981', tr: 'Mid-Tier Normie: Standart sokak ortalaması.', en: 'Mid-Tier Normie: Street average.' },
+      { id: 4, name: 'HTN', psl: 5.2, color: '#f59e0b', tr: 'High-Tier Normie: Ortalamanın belirgin üstü.', en: 'High-Tier Normie: Above average.' },
+      { id: 5, name: 'Chadlite', psl: 5.9, color: '#f97316', tr: 'Üst dilim, çoğu ortamda öne çıkan profil.', en: 'Upper tier standing out easily.' },
+      { id: 6, name: 'Chad', psl: 6.5, color: '#ec4899', tr: 'Üst düzey kemik yapısı, boy ve çerçeve.', en: 'Elite bone structure and frame.' },
+      { id: 7, name: 'Gigachad', psl: 7.0, color: '#a855f7', tr: 'Apex: Ortamı domine eden nadir profil.', en: 'Apex outlier dominating the venue.' }
     ];
 
-    const TAGS = [
-      'Heightmog', 'Framemog', 'Bonemog', 'Jawmog',
-      'Hairmog', 'Eye Area', 'Status/Style', 'Gym/Physique'
-    ];
-
-    /* ============================
-       2. STATE & VERİ HAFIZASI
-       ============================ */
-    const STORAGE_KEY = 'moggfinder_reports_v3';
-    const LANG_KEY = 'moggfinder_lang_v3';
+    const TAGS = ['Heightmog', 'Framemog', 'Bonemog', 'Jawmog', 'Hairmog', 'Eye Area', 'Status/Style', 'Gym/Physique'];
+    const STORAGE_KEY = 'moggfinder_reports_v5';
+    const LANG_KEY = 'moggfinder_lang_v5';
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'tr';
     let globalTimeRange = 'all';
     let currentLayerKey = 'dark';
     let heatmapEnabled = false;
     let heatmapMode = 'risk';
-    let pickMode = null; // 'user' | 'report' | null
-    let userLocation = null; // { lat, lng, source, accuracy }
+    let pickMode = null;
+    let userLocation = null;
     let reportCoords = null;
     let selectedTags = new Set(['Heightmog']);
     let openClusterId = null;
     let openPopupRange = 'all';
 
-    function daysAgo(d) {
-      return Date.now() - d * 24 * 60 * 60 * 1000;
-    }
+    function daysAgo(d) { return Date.now() - d * 24 * 60 * 60 * 1000; }
 
     const SEED_REPORTS = [
-      { id: 'r1', name: 'Bebek Sahil', lat: 41.0772, lng: 29.0439, minTier: 3, avgTier: 5, maxTier: 7, tags: ['Heightmog', 'Status/Style', 'Framemog'], note: 'Hafta sonu öğleden sonra ortalama ciddi yükseliyor, boy ve stil rekabeti yoğun.', votes: 18, createdAt: daysAgo(1) },
-      { id: 'r2', name: 'Bebek Kahve Önü', lat: 41.0766, lng: 29.0434, minTier: 4, avgTier: 5, maxTier: 6, tags: ['Bonemog', 'Hairmog'], note: 'Akşamüstü HTN-Chadlite yoğunluğu yüksek.', votes: 9, createdAt: daysAgo(5) },
-      { id: 'r3', name: 'Bebek Parkı', lat: 41.0778, lng: 29.0442, minTier: 3, avgTier: 4, maxTier: 6, tags: ['Gym/Physique', 'Heightmog'], note: 'Sabah koşu saatlerinde fizik ortalaması üst düzey.', votes: 6, createdAt: daysAgo(19) },
-      { id: 'r4', name: 'Nişantaşı Abdi İpekçi', lat: 41.0496, lng: 28.9942, minTier: 3, avgTier: 5, maxTier: 6, tags: ['Status/Style', 'Hairmog', 'Jawmog'], note: 'Grooming ve stil farkı çok belirgin, HTN alt sınır gibi.', votes: 14, createdAt: daysAgo(2) },
-      { id: 'r5', name: 'Nişantaşı Teşvikiye', lat: 41.0491, lng: 28.9948, minTier: 4, avgTier: 5, maxTier: 7, tags: ['Bonemog', 'Status/Style'], note: 'Moda haftası/etkinlik günleri brutal.', votes: 11, createdAt: daysAgo(14) },
-      { id: 'r6', name: 'Kadıköy Moda Sahil', lat: 40.9806, lng: 29.0246, minTier: 2, avgTier: 3, maxTier: 5, tags: ['Hairmog', 'Status/Style'], note: 'Geniş dağılım, akşamüstü MTN ağırlıklı sakin ortam.', votes: 12, createdAt: daysAgo(3) },
-      { id: 'r7', name: 'Moda Çay Bahçesi', lat: 40.9812, lng: 29.0252, minTier: 2, avgTier: 4, maxTier: 5, tags: ['Heightmog'], note: 'Hafta içi daha dengeli.', votes: 5, createdAt: daysAgo(22) },
-      { id: 'r8', name: 'Bağdat Caddesi Suadiye', lat: 40.9612, lng: 29.0804, minTier: 3, avgTier: 5, maxTier: 6, tags: ['Heightmog', 'Gym/Physique', 'Status/Style'], note: 'Akşam yürüyüş saatlerinde HTN-Chadlite bandı hakim.', votes: 16, createdAt: daysAgo(4) },
-      { id: 'r9', name: 'Zorlu Center', lat: 41.0668, lng: 29.0172, minTier: 3, avgTier: 5, maxTier: 7, tags: ['Status/Style', 'Framemog', 'Bonemog'], note: 'Akşam yemek saatlerinde Apex ihtimali yüksek.', votes: 15, createdAt: daysAgo(2) },
-      { id: 'r10', name: 'Beşiktaş Çarşı', lat: 41.0429, lng: 29.0056, minTier: 2, avgTier: 3, maxTier: 5, tags: ['Heightmog'], note: 'Öğrenci kalabalığı, tipik MTN merkezli dağılım.', votes: 10, createdAt: daysAgo(6) },
-      { id: 'r11', name: 'Karaköy Mumhane', lat: 41.0235, lng: 28.9781, minTier: 2, avgTier: 4, maxTier: 6, tags: ['Hairmog', 'Jawmog', 'Status/Style'], note: 'Gece mekanlarında HTN/Chadlite oranı artıyor.', votes: 8, createdAt: daysAgo(11) },
-      { id: 'r12', name: 'Etiler Nispetiye', lat: 41.0816, lng: 29.0332, minTier: 4, avgTier: 5, maxTier: 7, tags: ['Gym/Physique', 'Status/Style', 'Framemog'], note: 'Spor salonu çıkışı ve akşam mekanlarında yüksek rekabet.', votes: 13, createdAt: daysAgo(3) }
+      { id: 'r1', name: 'Bebek Sahil', lat: 41.0772, lng: 29.0439, minTier: 3, avgTier: 5, maxTier: 7, tags: ['Heightmog', 'Status/Style', 'Framemog'], note: 'Hafta sonu öğleden sonra ortalama yükseliyor.', votes: 18, createdAt: daysAgo(1) },
+      { id: 'r2', name: 'Nişantaşı Abdi İpekçi', lat: 41.0496, lng: 28.9942, minTier: 3, avgTier: 5, maxTier: 6, tags: ['Status/Style', 'Hairmog', 'Jawmog'], note: 'Grooming ve stil farkı belirgin.', votes: 14, createdAt: daysAgo(2) },
+      { id: 'r3', name: 'Kadıköy Moda Sahil', lat: 40.9806, lng: 29.0246, minTier: 2, avgTier: 3, maxTier: 5, tags: ['Hairmog', 'Status/Style'], note: 'MTN ağırlıklı dağılım.', votes: 12, createdAt: daysAgo(3) },
+      { id: 'r4', name: 'Bağdat Caddesi Suadiye', lat: 40.9612, lng: 29.0804, minTier: 3, avgTier: 5, maxTier: 6, tags: ['Heightmog', 'Gym/Physique'], note: 'Akşam yürüyüşlerinde HTN-Chadlite bandı.', votes: 16, createdAt: daysAgo(4) }
     ];
 
-    function loadReports() {
+    function hasSharedDb() {
+      return Boolean(
+        SHARED_CONFIG.supabaseUrl &&
+        SHARED_CONFIG.supabaseUrl.startsWith('https://') &&
+        SHARED_CONFIG.publishableKey
+      );
+    }
+
+    function updateSyncBadge(online) {
+      const badge = document.getElementById('syncBadge');
+      if (!badge) return;
+      if (online) {
+        badge.textContent = 'LIVE DB';
+        badge.classList.remove('local');
+      } else {
+        badge.textContent = 'LOCAL';
+        badge.classList.add('local');
+      }
+    }
+
+    function loadLocalReports() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1104,66 +927,172 @@
       return [...SEED_REPORTS];
     }
 
-    let reports = loadReports();
-    function saveReports() {
+    let reports = loadLocalReports();
+
+    function saveLocalReports() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
     }
 
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || key;
+    function getSupabaseHeaders(extra = {}) {
+      const key = SHARED_CONFIG.publishableKey;
+      const headers = { apikey: key, ...extra };
+      // Eski JWT (eyJ...) anahtarlarda Authorization gerekir; yeni sb_publishable_ anahtarlarda yalnızca apikey gönderilir
+      if (key.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${key}`;
+      }
+      return headers;
     }
 
+    async function seedCloudIfEmpty() {
+      if (!hasSharedDb()) return;
+      for (const rep of SEED_REPORTS) {
+        await persistReportToShared(rep, true);
+      }
+    }
+
+    async function fetchSharedReports() {
+      if (!hasSharedDb()) {
+        updateSyncBadge(false);
+        return;
+      }
+      try {
+        const base = SHARED_CONFIG.supabaseUrl.replace(/\/+$/, '');
+        const endpoint = `${base}/rest/v1/${SHARED_CONFIG.table}?select=data&order=created_at.desc`;
+        const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
+        if (!res.ok) {
+          updateSyncBadge(false);
+          return;
+        }
+        const rows = await res.json();
+        const remoteItems = rows.map(r => r.data).filter(Boolean);
+        updateSyncBadge(true);
+        if (remoteItems.length > 0) {
+          reports = remoteItems;
+          saveLocalReports();
+          renderAll(true);
+        } else {
+          await seedCloudIfEmpty();
+        }
+      } catch (_) {
+        updateSyncBadge(false);
+      }
+    }
+
+    async function persistReportToShared(rep, silent = false) {
+      saveLocalReports();
+      if (!hasSharedDb()) return false;
+      try {
+        const base = SHARED_CONFIG.supabaseUrl.replace(/\/+$/, '');
+        const endpoint = `${base}/rest/v1/${SHARED_CONFIG.table}?on_conflict=id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify([{ id: rep.id, data: rep, created_at: rep.createdAt }])
+        });
+        if (!res.ok) {
+          updateSyncBadge(false);
+          if (!silent) showToast(t('toast_db_err'));
+          return false;
+        }
+        updateSyncBadge(true);
+        return true;
+      } catch (_) {
+        updateSyncBadge(false);
+        if (!silent) showToast(t('toast_db_err'));
+        return false;
+      }
+    }
+
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || key; }
     function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function normalizeVenueName(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
-
-    function getTier(id) {
-      const idx = Math.max(1, Math.min(7, Math.round(id))) - 1;
-      return TIERS[idx];
-    }
-
-    function scoreToPsl(tierScore) {
-      // 1..7 -> 2.0..7.0
-      return (2.0 + ((tierScore - 1) / 6) * 5.0).toFixed(1);
-    }
-
-    function getRiskInfo(avgTier) {
-      if (avgTier >= 5.4) return { label: t('risk_extreme'), bg: 'rgba(168,85,247,0.22)', color: '#d8b4fe' };
-      if (avgTier >= 4.5) return { label: t('risk_high'), bg: 'rgba(255,77,109,0.22)', color: '#ff8fa3' };
-      if (avgTier >= 3.5) return { label: t('risk_mid'), bg: 'rgba(255,183,3,0.22)', color: '#ffd166' };
+    function getTier(id) { return TIERS[Math.max(1, Math.min(7, Math.round(id))) - 1]; }
+    function scoreToPsl(s) { return (2.0 + ((s - 1) / 6) * 5.0).toFixed(1); }
+    function getRiskInfo(avg) {
+      if (avg >= 5.4) return { label: t('risk_extreme'), bg: 'rgba(168,85,247,0.22)', color: '#d8b4fe' };
+      if (avg >= 4.5) return { label: t('risk_high'), bg: 'rgba(255,77,109,0.22)', color: '#ff8fa3' };
+      if (avg >= 3.5) return { label: t('risk_mid'), bg: 'rgba(255,183,3,0.22)', color: '#ffd166' };
       return { label: t('risk_low'), bg: 'rgba(46,229,157,0.2)', color: '#6ee7b7' };
     }
 
-    /* ============================
-       3. HARİTA & API ANAHTARSIZ KATMANLAR
-       ============================ */
-    const map = L.map('map', {
-      center: [41.035, 29.02],
-      zoom: 12,
-      zoomControl: false
-    });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    let map = null;
+    let osmLayer = null;
+    let satLayer = null;
+    let activeBaseLayer = null;
+    let heatCanvas = null;
+    let markersLayer = null;
+    let userMarker = null;
+    let searchMarker = null;
 
-    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    });
+    function initMoggFinderMap() {
+      if (!window.L || map) return;
+      map = L.map('map', { center: [41.035, 29.02], zoom: 12, zoomControl: false });
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      attribution: 'Tiles &copy; Esri'
-    });
+      osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      });
+      satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri'
+      });
 
-    let activeBaseLayer = osmLayer.addTo(map);
+      activeBaseLayer = osmLayer.addTo(map);
+      setMapLayer(currentLayerKey);
+
+      map.createPane('heatmapPane');
+      const heatPane = map.getPane('heatmapPane');
+      heatPane.style.zIndex = 350;
+      heatPane.style.pointerEvents = 'none';
+
+      heatCanvas = document.createElement('canvas');
+      heatCanvas.style.position = 'absolute';
+      heatCanvas.style.pointerEvents = 'none';
+      heatPane.appendChild(heatCanvas);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on('move zoomend resize', redrawHeatmap);
+      map.on('click', (e) => {
+        if (!pickMode) return;
+        const { lat, lng } = e.latlng;
+        const activeMode = pickMode;
+        exitPickMode();
+        if (activeMode === 'user') {
+          setUserLocation(lat, lng, 'manual');
+          showToast(t('toast_loc_manual'));
+        } else if (activeMode === 'report') {
+          reportCoords = { lat, lng };
+          updateReportCoordUI();
+          openModal('reportModal');
+        }
+      });
+
+      if (userLocation) {
+        setUserLocation(userLocation.lat, userLocation.lng, userLocation.source, userLocation.accuracy);
+      }
+      renderAll(true);
+    }
+    window.initMoggFinderMap = initMoggFinderMap;
 
     function setMapLayer(key) {
       currentLayerKey = key;
       const mapEl = document.getElementById('map');
+      document.querySelectorAll('#layerSwitcher .btn').forEach(b => b.classList.toggle('active', b.dataset.layer === key));
+      if (!map) return;
+
       if (key === 'sat') {
         if (activeBaseLayer !== satLayer) {
           map.removeLayer(activeBaseLayer);
@@ -1177,58 +1106,39 @@
         }
         mapEl.classList.toggle('dark-map-tiles', key === 'dark');
       }
-      document.querySelectorAll('#layerSwitcher .btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.layer === key);
-      });
     }
 
-    // Isı Haritası için özel pane (tile üstü, marker altı)
-    map.createPane('heatmapPane');
-    const heatPane = map.getPane('heatmapPane');
-    heatPane.style.zIndex = 350;
-    heatPane.style.pointerEvents = 'none';
-
-    const heatCanvas = document.createElement('canvas');
-    heatCanvas.style.position = 'absolute';
-    heatCanvas.style.pointerEvents = 'none';
-    heatPane.appendChild(heatCanvas);
-
-    const markersLayer = L.layerGroup().addTo(map);
-    let userMarker = null;
-    let searchMarker = null;
-
-    /* ============================
-       4. KÜMELEME & ZAMAN İSTATİSTİKLERİ
-       ============================ */
     function haversineMeters(lat1, lng1, lat2, lng2) {
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLng = toRad(lng2 - lng1);
-      const a = Math.sin(dLat / 2) ** 2 +
-                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const a = Math.sin(toRad(lat2 - lat1) / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lng2 - lng1) / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    /* Tek mekan kümeleme: 45 m içinde aynı mekan; aynı normalize adda 100 m'ye kadar aynı mekan */
     function buildClusters() {
       const clusters = [];
       reports.forEach(rep => {
+        const repNorm = normalizeVenueName(rep.name);
         let target = null;
+
         for (const c of clusters) {
-          if (haversineMeters(c.lat, c.lng, rep.lat, rep.lng) <= 320) {
+          const dist = haversineMeters(c.lat, c.lng, rep.lat, rep.lng);
+          const sameName = Boolean(repNorm && c.normName && repNorm === c.normName);
+          if (dist <= 45 || (sameName && dist <= 100)) {
             target = c;
             break;
           }
         }
+
         if (target) {
           target.items.push(rep);
-          const n = target.items.length;
-          target.lat = target.items.reduce((s, x) => s + x.lat, 0) / n;
-          target.lng = target.items.reduce((s, x) => s + x.lng, 0) / n;
         } else {
           clusters.push({
             id: rep.id,
             name: rep.name,
+            normName: repNorm,
             lat: rep.lat,
             lng: rep.lng,
             items: [rep]
@@ -1251,35 +1161,19 @@
       const avgAvg = items.reduce((s, i) => s + i.avgTier, 0) / n;
       const maxAvg = items.reduce((s, i) => s + i.maxTier, 0) / n;
       const votes = items.reduce((s, i) => s + (i.votes || 0), 0);
-
       const tagCounts = {};
       items.forEach(i => (i.tags || []).forEach(tg => { tagCounts[tg] = (tagCounts[tg] || 0) + 1; }));
       const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0]);
-
       const sorted = [...items].sort((a, b) => b.createdAt - a.createdAt);
-      return {
-        count: n,
-        minAvg,
-        avgAvg,
-        maxAvg,
-        votes,
-        topTags,
-        latestNote: sorted[0].note || '',
-        latestId: sorted[0].id
-      };
+      return { count: n, minAvg, avgAvg, maxAvg, votes, topTags, latestNote: sorted[0].note || '' };
     }
 
     function getGoogleMapsUrl(lat, lng) {
       let url = `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
-      if (userLocation) {
-        url += `&origin=${userLocation.lat.toFixed(6)},${userLocation.lng.toFixed(6)}`;
-      }
+      if (userLocation) url += `&origin=${userLocation.lat.toFixed(6)},${userLocation.lng.toFixed(6)}`;
       return url;
     }
 
-    /* ============================
-       5. HARİTA PINLERİ, POPUP & ISI HARİTASI
-       ============================ */
     let currentClusters = [];
     const clusterMarkerMap = new Map();
 
@@ -1297,28 +1191,13 @@
         const tMin = getTier(stats.minAvg);
         const tAvg = getTier(stats.avgAvg);
         const tMax = getTier(stats.maxAvg);
-
         bodyHtml = `
           <div class="tier-grid">
-            <div class="tier-card">
-              <div class="tier-card-lbl">${t('pop_min')}</div>
-              <div class="tier-card-val" style="color:${tMin.color}">${tMin.name}</div>
-              <div class="tier-card-psl">${scoreToPsl(stats.minAvg)} / 7</div>
-            </div>
-            <div class="tier-card">
-              <div class="tier-card-lbl">${t('pop_avg')}</div>
-              <div class="tier-card-val" style="color:${tAvg.color}">${tAvg.name}</div>
-              <div class="tier-card-psl">${scoreToPsl(stats.avgAvg)} / 7</div>
-            </div>
-            <div class="tier-card">
-              <div class="tier-card-lbl">${t('pop_max')}</div>
-              <div class="tier-card-val" style="color:${tMax.color}">${tMax.name}</div>
-              <div class="tier-card-psl">${scoreToPsl(stats.maxAvg)} / 7</div>
-            </div>
+            <div class="tier-card"><div class="tier-card-lbl">${t('pop_min')}</div><div class="tier-card-val" style="color:${tMin.color}">${tMin.name}</div><div class="tier-card-psl">${scoreToPsl(stats.minAvg)} / 7</div></div>
+            <div class="tier-card"><div class="tier-card-lbl">${t('pop_avg')}</div><div class="tier-card-val" style="color:${tAvg.color}">${tAvg.name}</div><div class="tier-card-psl">${scoreToPsl(stats.avgAvg)} / 7</div></div>
+            <div class="tier-card"><div class="tier-card-lbl">${t('pop_max')}</div><div class="tier-card-val" style="color:${tMax.color}">${tMax.name}</div><div class="tier-card-psl">${scoreToPsl(stats.maxAvg)} / 7</div></div>
           </div>
-          <div class="tag-list">
-            ${stats.topTags.map(tg => `<span class="tag-chip">#${escapeHtml(tg)}</span>`).join('')}
-          </div>
+          <div class="tag-list">${stats.topTags.map(tg => `<span class="tag-chip">#${escapeHtml(tg)}</span>`).join('')}</div>
           ${stats.latestNote ? `<div class="pop-note">${escapeHtml(stats.latestNote)}</div>` : ''}
         `;
       }
@@ -1332,83 +1211,103 @@
           </div>
         </div>
         <div class="pop-tabs">
-          <button class="pop-tab ${range === '7d' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', '7d')">${t('time_7d')}</button>
-          <button class="pop-tab ${range === '30d' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', '30d')">${t('time_30d')}</button>
-          <button class="pop-tab ${range === 'all' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', 'all')">${t('time_all')}</button>
+          <button type="button" class="pop-tab ${range === '7d' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', '7d', event)">${t('time_7d')}</button>
+          <button type="button" class="pop-tab ${range === '30d' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', '30d', event)">${t('time_30d')}</button>
+          <button type="button" class="pop-tab ${range === 'all' ? 'active' : ''}" onclick="switchPopupRange('${cluster.id}', 'all', event)">${t('time_all')}</button>
         </div>
         <div class="pop-body">
           ${bodyHtml}
           <div class="pop-actions">
-            <button class="pop-btn" onclick="upvoteCluster('${cluster.id}')">▲ ${t('pop_based')} (${allStats.votes})</button>
-            <button class="pop-btn primary" onclick="openReportAt(${cluster.lat}, ${cluster.lng}, '${escapeHtml(cluster.name).replace(/'/g, "\\'")}')">${t('pop_add_here')}</button>
+            <button type="button" class="pop-btn" onclick="upvoteCluster('${cluster.id}', event)">▲ ${t('pop_based')} (${allStats.votes})</button>
+            <button type="button" class="pop-btn primary" onclick="openReportAt(${cluster.lat}, ${cluster.lng}, '${escapeHtml(cluster.name).replace(/'/g, "\\'")}')">${t('pop_add_here')}</button>
             <a class="pop-btn gmaps full" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
           </div>
         </div>
       `;
     }
 
-    function renderAll() {
+    function renderAll(preserveOpenPopup = true) {
+      const prevOpenId = preserveOpenPopup ? openClusterId : null;
+      const prevRange = preserveOpenPopup ? openPopupRange : globalTimeRange;
+
       currentClusters = buildClusters();
+      renderFeed();
+      if (!map || !markersLayer) return;
+
       markersLayer.clearLayers();
       clusterMarkerMap.clear();
 
       currentClusters.forEach(c => {
         const ranged = filterByRange(c.items, globalTimeRange);
-        if (!ranged.length) return;
-        const stats = computeStats(ranged);
+        if (!ranged.length && c.id !== prevOpenId) return;
+        const stats = computeStats(ranged.length ? ranged : c.items);
         const avgTierObj = getTier(stats.avgAvg);
-
+        const countBadge = ranged.length > 1 ? `<span class="cluster-count">${ranged.length}x</span>` : '';
         const icon = L.divIcon({
           className: '',
           iconSize: [40, 40],
           iconAnchor: [20, 20],
-          html: `
-            <div class="cluster-pin" style="background:${avgTierObj.color}">
-              ${scoreToPsl(stats.avgAvg)}
-              ${stats.count > 1 ? `<span class="cluster-count">${stats.count}x</span>` : ''}
-            </div>
-          `
+          html: `<div class="cluster-pin" style="background:${avgTierObj.color}">${scoreToPsl(stats.avgAvg)}${countBadge}</div>`
         });
-
         const marker = L.marker([c.lat, c.lng], { icon }).addTo(markersLayer);
         marker.bindPopup(() => {
           openClusterId = c.id;
-          openPopupRange = globalTimeRange;
           return buildPopupHtml(c, openPopupRange);
-        }, { maxWidth: 320 });
+        }, { maxWidth: 320, autoClose: false, closeOnClick: false });
 
-        marker.on('popupclose', () => {
-          if (openClusterId === c.id) openClusterId = null;
-        });
+        marker.on('popupopen', () => { openClusterId = c.id; });
+        marker.on('popupclose', () => { if (openClusterId === c.id) openClusterId = null; });
 
         clusterMarkerMap.set(c.id, marker);
       });
 
-      renderFeed();
+      if (prevOpenId && clusterMarkerMap.has(prevOpenId)) {
+        openClusterId = prevOpenId;
+        openPopupRange = prevRange;
+        const targetCluster = currentClusters.find(x => x.id === prevOpenId);
+        const targetMarker = clusterMarkerMap.get(prevOpenId);
+        if (targetCluster && targetMarker) {
+          targetMarker.bindPopup(buildPopupHtml(targetCluster, openPopupRange), {
+            maxWidth: 320,
+            autoClose: false,
+            closeOnClick: false
+          });
+          targetMarker.openPopup();
+        }
+      }
+
       redrawHeatmap();
     }
 
-    window.switchPopupRange = function(clusterId, range) {
+    window.switchPopupRange = function(clusterId, range, ev) {
+      if (ev) ev.stopPropagation();
       const cluster = currentClusters.find(c => c.id === clusterId);
       const marker = clusterMarkerMap.get(clusterId);
       if (!cluster || !marker) return;
+      openClusterId = clusterId;
       openPopupRange = range;
-      marker.setPopupContent(buildPopupHtml(cluster, range));
+      const html = buildPopupHtml(cluster, range);
+      const popup = marker.getPopup();
+      if (popup) {
+        popup.setContent(html);
+        if (!popup.isOpen()) marker.openPopup();
+      } else {
+        marker.bindPopup(html, { maxWidth: 320, autoClose: false, closeOnClick: false }).openPopup();
+      }
     };
 
-    window.upvoteCluster = function(clusterId) {
+    window.upvoteCluster = async function(clusterId, ev) {
+      if (ev) ev.stopPropagation();
       const cluster = currentClusters.find(c => c.id === clusterId);
       if (!cluster) return;
       const latest = [...cluster.items].sort((a, b) => b.createdAt - a.createdAt)[0];
       const target = reports.find(r => r.id === latest.id);
       if (target) {
         target.votes = (target.votes || 0) + 1;
-        saveReports();
+        await persistReportToShared(target);
         showToast(t('toast_based'));
-        const marker = clusterMarkerMap.get(clusterId);
-        if (marker && marker.isPopupOpen()) {
-          marker.setPopupContent(buildPopupHtml(cluster, openPopupRange));
-        }
+        openClusterId = clusterId;
+        renderAll(true);
         renderFeed();
       }
     };
@@ -1420,8 +1319,8 @@
       openModal('reportModal');
     };
 
-    /* Canvas Isı Haritası */
     function redrawHeatmap() {
+      if (!map || !heatCanvas) return;
       const ctx = heatCanvas.getContext('2d');
       const size = map.getSize();
       heatCanvas.width = size.x;
@@ -1429,39 +1328,19 @@
       const topLeft = map.containerPointToLayerPoint([0, 0]);
       L.DomUtil.setPosition(heatCanvas, topLeft);
       ctx.clearRect(0, 0, size.x, size.y);
-
       if (!heatmapEnabled) return;
 
-      const zoom = map.getZoom();
-      const baseRadius = Math.max(38, Math.min(115, (zoom - 8) * 18));
-
+      const baseRadius = Math.max(38, Math.min(115, (map.getZoom() - 8) * 18));
       currentClusters.forEach(c => {
         const ranged = filterByRange(c.items, globalTimeRange);
         if (!ranged.length) return;
         const stats = computeStats(ranged);
         const pt = map.latLngToContainerPoint([c.lat, c.lng]);
-
-        const weight = heatmapMode === 'risk'
-          ? Math.max(0.25, (stats.avgAvg - 1) / 6)
-          : Math.min(1, 0.35 + stats.count * 0.22);
-
+        const weight = heatmapMode === 'risk' ? Math.max(0.25, (stats.avgAvg - 1) / 6) : Math.min(1, 0.35 + stats.count * 0.22);
         const radius = baseRadius * (0.75 + weight * 0.65);
         const grad = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, radius);
-
-        if (weight > 0.72) {
-          grad.addColorStop(0, 'rgba(168, 85, 247, 0.75)');
-          grad.addColorStop(0.45, 'rgba(255, 77, 109, 0.48)');
-          grad.addColorStop(1, 'rgba(255, 77, 109, 0)');
-        } else if (weight > 0.45) {
-          grad.addColorStop(0, 'rgba(255, 183, 3, 0.65)');
-          grad.addColorStop(0.5, 'rgba(255, 77, 109, 0.32)');
-          grad.addColorStop(1, 'rgba(255, 183, 3, 0)');
-        } else {
-          grad.addColorStop(0, 'rgba(0, 229, 255, 0.55)');
-          grad.addColorStop(0.5, 'rgba(46, 229, 157, 0.28)');
-          grad.addColorStop(1, 'rgba(0, 229, 255, 0)');
-        }
-
+        grad.addColorStop(0, weight > 0.72 ? 'rgba(168,85,247,0.75)' : weight > 0.45 ? 'rgba(255,183,3,0.65)' : 'rgba(0,229,255,0.55)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
@@ -1469,22 +1348,11 @@
       });
     }
 
-    map.on('move zoomend resize', redrawHeatmap);
-
-    /* ============================
-       6. KONUM SİSTEMİ (SENKRON GPS + TANI + IP + MANUEL)
-       ============================ */
     function setUserLocation(lat, lng, source, accuracy = null) {
       userLocation = { lat, lng, source, accuracy };
+      if (!map || !window.L) return;
       if (userMarker) map.removeLayer(userMarker);
-
-      const icon = L.divIcon({
-        className: '',
-        iconSize: [18, 18],
-        iconAnchor: [9, 9],
-        html: '<div class="user-radar"></div>'
-      });
-
+      const icon = L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: '<div class="user-radar"></div>' });
       const srcLabel = source === 'gps' ? t('src_gps') : source === 'ip' ? t('src_ip') : t('src_manual');
       userMarker = L.marker([lat, lng], { icon, zIndexOffset: 1000 }).addTo(map);
       userMarker.bindPopup(`
@@ -1492,45 +1360,35 @@
           <div style="font-weight:800;font-size:14px;margin-bottom:4px;">📍 ${t('user_loc_title')}</div>
           <div style="font-size:12px;color:var(--muted);">${srcLabel}${accuracy ? ` (~${accuracy}m)` : ''}</div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-2);margin:6px 0 10px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
-          <button class="pop-btn primary" style="width:100%;" onclick="openReportAt(${lat}, ${lng}, '')">${t('pop_add_here')}</button>
+          <button type="button" class="pop-btn primary" style="width:100%;" onclick="openReportAt(${lat}, ${lng}, '')">${t('pop_add_here')}</button>
         </div>
       `);
-
       map.flyTo([lat, lng], source === 'ip' ? 12 : 14, { duration: 1.0 });
     }
 
     function showGeoDiagnostic(reasonKey, rawMsg = '') {
       const msg = t(reasonKey) + (rawMsg ? ` (${escapeHtml(rawMsg)})` : '');
       const banner = document.getElementById('geoBanner');
-      document.getElementById('geoBannerText').innerHTML = `<strong>⚠️ GPS:</strong> ${msg}`;
+      document.getElementById('geoBannerText').innerHTML = `<strong>⚠️:</strong> ${msg}`;
       banner.classList.add('open');
-
       const introDiag = document.getElementById('introGeoDiag');
       if (introDiag) {
         introDiag.style.display = 'block';
-        introDiag.innerHTML = `<strong>⚠️ GPS:</strong> ${msg}`;
+        introDiag.innerHTML = `<strong>⚠️:</strong> ${msg}`;
       }
     }
 
     function requestBrowserLocation(autoFallbackToIp = true) {
       if (!navigator.geolocation) {
         showGeoDiagnostic('geo_err_unsupported');
-        if (autoFallbackToIp) fetchIpLocation();
+        if (autoFallbackToIp) fetchIpLocation(true);
         return;
       }
-
       const startedAt = Date.now();
-
-      // Tarayıcı izin penceresi için doğrudan tıklama olayı içinde senkron çağrı
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           document.getElementById('geoBanner').classList.remove('open');
-          setUserLocation(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            'gps',
-            Math.round(pos.coords.accuracy)
-          );
+          setUserLocation(pos.coords.latitude, pos.coords.longitude, 'gps', Math.round(pos.coords.accuracy));
           closeModal('introModal');
           showToast(t('toast_gps_ok'));
         },
@@ -1543,34 +1401,18 @@
               permState = res.state;
             }
           } catch (_) {}
-
           const rawMsg = err.message || '';
           const lower = rawMsg.toLowerCase();
-          const inIframe = window.self !== window.top;
-
           let reasonKey = 'geo_err_generic';
-          if (!window.isSecureContext) {
-            reasonKey = 'geo_err_insecure';
-          } else if (
-            lower.includes('policy') ||
-            lower.includes('disabled in this document') ||
-            (inIframe && err.code === 1 && elapsed < 250)
-          ) {
-            reasonKey = 'geo_err_iframe';
-          } else if (err.code === 1 && permState === 'denied') {
-            reasonKey = 'geo_err_denied';
-          } else if (err.code === 1) {
-            reasonKey = 'geo_err_user_denied';
-          } else if (err.code === 2) {
-            reasonKey = 'geo_err_unavailable';
-          } else if (err.code === 3) {
-            reasonKey = 'geo_err_timeout';
-          }
+          if (!window.isSecureContext) reasonKey = 'geo_err_insecure';
+          else if (lower.includes('policy') || lower.includes('disabled in this document') || (window.self !== window.top && err.code === 1 && elapsed < 250)) reasonKey = 'geo_err_iframe';
+          else if (err.code === 1 && permState === 'denied') reasonKey = 'geo_err_denied';
+          else if (err.code === 1) reasonKey = 'geo_err_user_denied';
+          else if (err.code === 2) reasonKey = 'geo_err_unavailable';
+          else if (err.code === 3) reasonKey = 'geo_err_timeout';
 
           showGeoDiagnostic(reasonKey, rawMsg);
-          if (autoFallbackToIp) {
-            await fetchIpLocation(true);
-          }
+          if (autoFallbackToIp) await fetchIpLocation(true);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
@@ -1590,57 +1432,21 @@
           }
         }
       } catch (_) {}
-
-      try {
-        const res2 = await fetch('https://ipapi.co/json/');
-        if (res2.ok) {
-          const d2 = await res2.json();
-          if (d2.latitude && d2.longitude) {
-            setUserLocation(parseFloat(d2.latitude), parseFloat(d2.longitude), 'ip');
-            closeModal('introModal');
-            showToast(t('toast_ip_ok'));
-            return;
-          }
-        }
-      } catch (_) {}
-
       showToast(t('toast_ip_fail'));
     }
 
-    /* Haritadan Tıklayarak Konum Seçme */
     function enterPickMode(mode) {
       pickMode = mode;
-      document.getElementById('pickBannerText').textContent =
-        mode === 'user' ? t('pick_user_msg') : t('pick_report_msg');
+      document.getElementById('pickBannerText').textContent = mode === 'user' ? t('pick_user_msg') : t('pick_report_msg');
       document.getElementById('pickBanner').classList.add('open');
       document.getElementById('map').style.cursor = 'crosshair';
     }
-
     function exitPickMode() {
       pickMode = null;
       document.getElementById('pickBanner').classList.remove('open');
       document.getElementById('map').style.cursor = '';
     }
 
-    map.on('click', (e) => {
-      if (!pickMode) return;
-      const { lat, lng } = e.latlng;
-      const activeMode = pickMode;
-      exitPickMode();
-
-      if (activeMode === 'user') {
-        setUserLocation(lat, lng, 'manual');
-        showToast(t('toast_loc_manual'));
-      } else if (activeMode === 'report') {
-        reportCoords = { lat, lng };
-        updateReportCoordUI();
-        openModal('reportModal');
-      }
-    });
-
-    /* ============================
-       7. CANLI ARAMA (YEREL + NOMINATIM + PHOTON)
-       ============================ */
     let searchTimer = null;
     const searchInput = document.getElementById('searchInput');
     const searchResults = document.getElementById('searchResults');
@@ -1648,18 +1454,13 @@
     searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
       const q = searchInput.value.trim();
-      if (q.length < 2) {
-        searchResults.classList.remove('open');
-        return;
-      }
+      if (q.length < 2) { searchResults.classList.remove('open'); return; }
       searchTimer = setTimeout(() => runSearch(q), 320);
     });
 
     async function runSearch(q) {
       const qLower = q.toLowerCase();
-      const localHits = currentClusters
-        .filter(c => c.name.toLowerCase().includes(qLower))
-        .slice(0, 4)
+      const localHits = currentClusters.filter(c => c.name.toLowerCase().includes(qLower)).slice(0, 4)
         .map(c => ({ type: 'local', id: c.id, name: c.name, lat: c.lat, lng: c.lng }));
 
       let extHits = [];
@@ -1667,83 +1468,50 @@
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
         if (res.ok) {
           const arr = await res.json();
-          extHits = arr.map(x => ({
-            type: 'osm',
-            name: x.display_name.split(',').slice(0, 3).join(', '),
-            lat: parseFloat(x.lat),
-            lng: parseFloat(x.lon)
-          }));
+          extHits = arr.map(x => ({ type: 'osm', name: x.display_name.split(',').slice(0, 3).join(', '), lat: parseFloat(x.lat), lng: parseFloat(x.lon) }));
         }
-      } catch (_) {
-        try {
-          const res2 = await fetch(`https://photon.komoot.io/api/?limit=5&q=${encodeURIComponent(q)}`);
-          if (res2.ok) {
-            const data = await res2.json();
-            extHits = (data.features || []).map(f => ({
-              type: 'osm',
-              name: [f.properties.name, f.properties.city, f.properties.country].filter(Boolean).join(', '),
-              lat: f.geometry.coordinates[1],
-              lng: f.geometry.coordinates[0]
-            }));
-          }
-        } catch (_) {}
-      }
+      } catch (_) {}
 
       const combined = [...localHits, ...extHits];
-      if (!combined.length) {
-        searchResults.innerHTML = `<div class="search-item" style="color:var(--muted);cursor:default;">${t('search_empty')}</div>`;
-      } else {
-        searchResults.innerHTML = combined.map((item, idx) => `
-          <div class="search-item" data-idx="${idx}">
-            <span>${escapeHtml(item.name)}</span>
-            <span class="search-badge">${item.type === 'local' ? t('search_local') : t('search_osm')}</span>
-          </div>
-        `).join('');
+      searchResults.innerHTML = combined.length
+        ? combined.map((item, idx) => `<div class="search-item" data-idx="${idx}"><span>${escapeHtml(item.name)}</span><span class="search-badge">${item.type === 'local' ? t('search_local') : t('search_osm')}</span></div>`).join('')
+        : `<div class="search-item" style="color:var(--muted);cursor:default;">${t('search_empty')}</div>`;
 
-        searchResults.querySelectorAll('.search-item').forEach(el => {
-          el.addEventListener('click', () => {
-            const chosen = combined[Number(el.dataset.idx)];
-            searchResults.classList.remove('open');
-            searchInput.value = chosen.name;
-
-            if (chosen.type === 'local') {
-              map.flyTo([chosen.lat, chosen.lng], 15);
-              const m = clusterMarkerMap.get(chosen.id);
-              if (m) setTimeout(() => m.openPopup(), 450);
-            } else {
-              if (searchMarker) map.removeLayer(searchMarker);
-              searchMarker = L.marker([chosen.lat, chosen.lng]).addTo(map);
-              const gUrl = getGoogleMapsUrl(chosen.lat, chosen.lng);
-              searchMarker.bindPopup(`
-                <div style="padding:12px 14px;">
-                  <div style="font-weight:800;font-size:14px;margin-bottom:8px;">📍 ${escapeHtml(chosen.name)}</div>
-                  <div class="pop-actions">
-                    <button class="pop-btn primary full" onclick="openReportAt(${chosen.lat}, ${chosen.lng}, '${escapeHtml(chosen.name).replace(/'/g, "\\'")}')">＋ ${t('search_pop_report')}</button>
-                    <a class="pop-btn gmaps full" href="${gUrl}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
-                  </div>
+      searchResults.querySelectorAll('.search-item[data-idx]').forEach(el => {
+        el.addEventListener('click', () => {
+          const chosen = combined[Number(el.dataset.idx)];
+          searchResults.classList.remove('open');
+          searchInput.value = chosen.name;
+          if (!map || !window.L) return;
+          if (chosen.type === 'local') {
+            map.flyTo([chosen.lat, chosen.lng], 16);
+            const m = clusterMarkerMap.get(chosen.id);
+            if (m) setTimeout(() => m.openPopup(), 450);
+          } else {
+            if (searchMarker) map.removeLayer(searchMarker);
+            searchMarker = L.marker([chosen.lat, chosen.lng]).addTo(map);
+            searchMarker.bindPopup(`
+              <div style="padding:12px 14px;">
+                <div style="font-weight:800;font-size:14px;margin-bottom:8px;">📍 ${escapeHtml(chosen.name)}</div>
+                <div class="pop-actions">
+                  <button type="button" class="pop-btn primary full" onclick="openReportAt(${chosen.lat}, ${chosen.lng}, '${escapeHtml(chosen.name).replace(/'/g, "\\'")}')">＋ ${t('search_pop_report')}</button>
+                  <a class="pop-btn gmaps full" href="${getGoogleMapsUrl(chosen.lat, chosen.lng)}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
                 </div>
-              `).openPopup();
-              map.flyTo([chosen.lat, chosen.lng], 15);
-            }
-          });
+              </div>
+            `).openPopup();
+            map.flyTo([chosen.lat, chosen.lng], 16);
+          }
         });
-      }
+      });
       searchResults.classList.add('open');
     }
 
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
-    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open'); });
 
-    /* ============================
-       8. FORM, SÖZLÜK, SAHA AKIŞI & DİL GÜNCELLEME
-       ============================ */
     function populateTierSelects() {
-      const ids = ['repMin', 'repAvg', 'repMax'];
-      const defaults = [3, 4, 6];
-      ids.forEach((id, i) => {
+      ['repMin', 'repAvg', 'repMax'].forEach((id, i) => {
         const sel = document.getElementById(id);
-        const prev = sel.value || defaults[i];
+        const prev = sel.value || [3, 4, 6][i];
         sel.innerHTML = TIERS.map(tr => `<option value="${tr.id}">${tr.name} (PSL ${tr.psl.toFixed(1)})</option>`).join('');
         sel.value = prev;
       });
@@ -1751,34 +1519,24 @@
 
     function renderTagPicker() {
       const el = document.getElementById('reportTagPicker');
-      el.innerHTML = TAGS.map(tg => `
-        <button type="button" class="tag-toggle ${selectedTags.has(tg) ? 'selected' : ''}" data-tag="${tg}">#${tg}</button>
-      `).join('');
+      el.innerHTML = TAGS.map(tg => `<button type="button" class="tag-toggle ${selectedTags.has(tg) ? 'selected' : ''}" data-tag="${tg}">#${tg}</button>`).join('');
       el.querySelectorAll('.tag-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
           const tg = btn.dataset.tag;
-          if (selectedTags.has(tg)) selectedTags.delete(tg);
-          else selectedTags.add(tg);
+          if (selectedTags.has(tg)) selectedTags.delete(tg); else selectedTags.add(tg);
           btn.classList.toggle('selected');
         });
       });
     }
 
     function updateReportCoordUI() {
-      const el = document.getElementById('reportCoordText');
-      el.textContent = reportCoords
-        ? `${reportCoords.lat.toFixed(5)}, ${reportCoords.lng.toFixed(5)}`
-        : '—';
+      document.getElementById('reportCoordText').textContent = reportCoords ? `${reportCoords.lat.toFixed(5)}, ${reportCoords.lng.toFixed(5)}` : '—';
     }
 
     function renderGlossary() {
-      const el = document.getElementById('glossaryContent');
-      el.innerHTML = TIERS.map(tr => `
+      document.getElementById('glossaryContent').innerHTML = TIERS.map(tr => `
         <div class="glossary-row">
-          <div>
-            <strong style="color:${tr.color}">${tr.name}</strong>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);">PSL ${tr.psl.toFixed(1)}</div>
-          </div>
+          <div><strong style="color:${tr.color}">${tr.name}</strong><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);">PSL ${tr.psl.toFixed(1)}</div></div>
           <div style="color:#d6def0;line-height:1.45;">${currentLang === 'tr' ? tr.tr : tr.en}</div>
         </div>
       `).join('');
@@ -1790,7 +1548,6 @@
       body.innerHTML = items.map(r => {
         const tAvg = getTier(r.avgTier);
         const tMax = getTier(r.maxTier);
-        const gUrl = getGoogleMapsUrl(r.lat, r.lng);
         return `
           <div class="feed-card" onclick="focusReport('${r.id}')">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
@@ -1800,7 +1557,7 @@
             ${r.note ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;">${escapeHtml(r.note)}</div>` : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <span style="font-size:11px;color:var(--muted);">▲ ${r.votes || 0} Based</span>
-              <a class="pop-btn gmaps" style="padding:4px 8px;font-size:11px;" href="${gUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🧭 ${t('pop_directions')}</a>
+              <a class="pop-btn gmaps" style="padding:4px 8px;font-size:11px;" href="${getGoogleMapsUrl(r.lat, r.lng)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🧭 ${t('pop_directions')}</a>
             </div>
           </div>
         `;
@@ -1811,41 +1568,28 @@
       const rep = reports.find(r => r.id === repId);
       if (!rep) return;
       document.getElementById('feedDrawer').classList.remove('open');
-      map.flyTo([rep.lat, rep.lng], 15);
+      if (!map) return;
       const cluster = currentClusters.find(c => c.items.some(i => i.id === repId));
       if (cluster) {
-        const m = clusterMarkerMap.get(cluster.id);
-        if (m) setTimeout(() => m.openPopup(), 450);
+        openClusterId = cluster.id;
+        openPopupRange = globalTimeRange;
       }
+      map.flyTo([rep.lat, rep.lng], 16);
+      setTimeout(() => renderAll(true), 450);
     };
 
     function applyLanguage(lang) {
       currentLang = lang;
       localStorage.setItem(LANG_KEY, lang);
       document.documentElement.lang = lang;
-
       document.getElementById('langTR').classList.toggle('active', lang === 'tr');
       document.getElementById('langEN').classList.toggle('active', lang === 'en');
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.dataset.i18n);
-      });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        el.placeholder = t(el.dataset.i18nPlaceholder);
-      });
-
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
       renderGlossary();
-      renderFeed();
-      renderAll();
-
-      if (openClusterId) {
-        const c = currentClusters.find(x => x.id === openClusterId);
-        const m = clusterMarkerMap.get(openClusterId);
-        if (c && m) m.openPopup();
-      }
+      renderAll(true);
     }
 
-    /* Yardımcı UI fonksiyonları */
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
@@ -1858,17 +1602,15 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    /* ============================
-       9. OLAY BAĞLANTILARI
-       ============================ */
     document.getElementById('langTR').addEventListener('click', () => applyLanguage('tr'));
     document.getElementById('langEN').addEventListener('click', () => applyLanguage('en'));
 
     document.querySelectorAll('#timeFilterGroup .btn').forEach(btn => {
       btn.addEventListener('click', () => {
         globalTimeRange = btn.dataset.time;
+        openPopupRange = globalTimeRange;
         document.querySelectorAll('#timeFilterGroup .btn').forEach(b => b.classList.toggle('active', b === btn));
-        renderAll();
+        renderAll(true);
       });
     });
 
@@ -1893,27 +1635,22 @@
 
     document.getElementById('btnFeed').addEventListener('click', () => document.getElementById('feedDrawer').classList.toggle('open'));
     document.getElementById('closeFeed').addEventListener('click', () => document.getElementById('feedDrawer').classList.remove('open'));
-
     document.getElementById('btnGlossary').addEventListener('click', () => openModal('glossaryModal'));
     document.getElementById('closeGlossary').addEventListener('click', () => closeModal('glossaryModal'));
 
     document.getElementById('btnOpenReport').addEventListener('click', () => {
-      if (!reportCoords && userLocation) {
-        reportCoords = { lat: userLocation.lat, lng: userLocation.lng };
-      } else if (!reportCoords) {
-        const c = map.getCenter();
-        reportCoords = { lat: c.lat, lng: c.lng };
-      }
+      if (userLocation) reportCoords = { lat: userLocation.lat, lng: userLocation.lng };
+      else if (map) { const c = map.getCenter(); reportCoords = { lat: c.lat, lng: c.lng }; }
+      else reportCoords = { lat: 41.035, lng: 29.02 };
       updateReportCoordUI();
       openModal('reportModal');
     });
+
     document.getElementById('closeReport').addEventListener('click', () => closeModal('reportModal'));
     document.getElementById('closeIntro').addEventListener('click', () => closeModal('introModal'));
-
     document.getElementById('introBtnGps').addEventListener('click', () => requestBrowserLocation(true));
     document.getElementById('introBtnIp').addEventListener('click', () => fetchIpLocation(false));
     document.getElementById('introBtnManual').addEventListener('click', () => closeModal('introModal'));
-
     document.getElementById('btnLocateGps').addEventListener('click', () => requestBrowserLocation(true));
     document.getElementById('btnLocateIp').addEventListener('click', () => fetchIpLocation(false));
     document.getElementById('btnPickUserLoc').addEventListener('click', () => enterPickMode('user'));
@@ -1921,60 +1658,48 @@
     document.getElementById('geoBannerClose').addEventListener('click', () => document.getElementById('geoBanner').classList.remove('open'));
 
     document.getElementById('btnUseMyLoc').addEventListener('click', () => {
-      if (userLocation) {
-        reportCoords = { lat: userLocation.lat, lng: userLocation.lng };
-        updateReportCoordUI();
-      } else {
-        requestBrowserLocation(true);
-      }
+      if (userLocation) { reportCoords = { lat: userLocation.lat, lng: userLocation.lng }; updateReportCoordUI(); }
+      else requestBrowserLocation(true);
     });
 
-    document.getElementById('btnPickReportLoc').addEventListener('click', () => {
-      closeModal('reportModal');
-      enterPickMode('report');
-    });
+    document.getElementById('btnPickReportLoc').addEventListener('click', () => { closeModal('reportModal'); enterPickMode('report'); });
 
-    document.getElementById('reportForm').addEventListener('submit', (e) => {
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!reportCoords) {
-        showToast(t('toast_need_coords'));
-        return;
-      }
+      if (!reportCoords) { showToast(t('toast_need_coords')); return; }
       const name = document.getElementById('repName').value.trim();
       const minTier = Number(document.getElementById('repMin').value);
       const avgTier = Number(document.getElementById('repAvg').value);
       const maxTier = Number(document.getElementById('repMax').value);
       const note = document.getElementById('repNote').value.trim();
-
       const newReport = {
-        id: 'r_' + Date.now(),
-        name,
-        lat: reportCoords.lat,
-        lng: reportCoords.lng,
-        minTier: Math.min(minTier, avgTier, maxTier),
-        avgTier,
-        maxTier: Math.max(minTier, avgTier, maxTier),
-        tags: Array.from(selectedTags),
-        note,
-        votes: 1,
-        createdAt: Date.now()
+        id: 'r_' + Date.now(), name, lat: reportCoords.lat, lng: reportCoords.lng,
+        minTier: Math.min(minTier, avgTier, maxTier), avgTier, maxTier: Math.max(minTier, avgTier, maxTier),
+        tags: Array.from(selectedTags), note, votes: 1, createdAt: Date.now()
       };
-
       reports.push(newReport);
-      saveReports();
+      const synced = await persistReportToShared(newReport);
+
+      const matchedCluster = buildClusters().find(c => c.items.some(i => i.id === newReport.id));
+      if (matchedCluster) {
+        openClusterId = matchedCluster.id;
+        openPopupRange = globalTimeRange;
+      }
+
       closeModal('reportModal');
       document.getElementById('reportForm').reset();
       populateTierSelects();
-      renderAll();
-      map.flyTo([newReport.lat, newReport.lng], 15);
-      showToast(t('toast_report_added'));
+      renderAll(true);
+      if (map) map.flyTo([newReport.lat, newReport.lng], 16);
+      showToast(synced ? t('toast_report_added') : t('toast_local_only'));
     });
 
-    // Başlatma
     populateTierSelects();
     renderTagPicker();
     setMapLayer('dark');
     applyLanguage(currentLang);
+    initMoggFinderMap();
+    fetchSharedReports();
   </script>
 </body>
 </html>
