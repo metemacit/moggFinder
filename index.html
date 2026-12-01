@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>moggFinder — Radar & Tier Map</title>
+  <title>moggFinder — Radar, Profiles & Mogger VS</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,6 +26,8 @@
       --danger: #ff4d6d;
       --warn: #ffb703;
       --ok: #2ee59d;
+      --gold: #facc15;
+      --verified: #38bdf8;
       --radius: 14px;
       --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
     }
@@ -64,7 +66,7 @@
     }
     .leaflet-popup-content {
       margin: 0;
-      width: 325px !important;
+      width: 345px !important;
       font-family: 'Inter', sans-serif;
     }
     .leaflet-popup-tip {
@@ -135,7 +137,7 @@
       color: var(--warn);
     }
 
-    .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 340px; }
+    .search-wrap { position: relative; flex: 1; min-width: 200px; max-width: 300px; }
     .search-box {
       display: flex;
       align-items: center;
@@ -240,6 +242,11 @@
       box-shadow: 0 6px 18px rgba(124, 92, 255, 0.35);
     }
     .btn-primary:hover { filter: brightness(1.1); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090b10;
+      font-weight: 800;
+    }
     .btn-cyan {
       background: rgba(0, 229, 255, 0.14);
       border-color: rgba(0, 229, 255, 0.4);
@@ -247,6 +254,74 @@
     }
     .btn-cyan:hover { background: rgba(0, 229, 255, 0.24); }
     .btn-outline { border-color: var(--border); background: rgba(255,255,255,0.04); }
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.14);
+      border-color: rgba(255, 77, 109, 0.4);
+      color: var(--danger);
+    }
+
+    .user-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 5px 10px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .user-chip-btn:hover { border-color: var(--accent-2); }
+    .mini-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--panel-2);
+      border: 1.5px solid var(--accent-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: var(--verified);
+    }
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .trust-pill.reliable {
+      background: rgba(46, 229, 157, 0.18);
+      border: 1px solid rgba(46, 229, 157, 0.55);
+      color: var(--ok);
+    }
+    .trust-pill.unreliable {
+      background: rgba(255, 77, 109, 0.2);
+      border: 1px solid rgba(255, 77, 109, 0.6);
+      color: #ff8fa3;
+    }
 
     .lang-switch {
       display: inline-flex;
@@ -351,8 +426,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
@@ -360,6 +435,10 @@
       color: #fff;
       border: 2px solid rgba(255,255,255,0.85);
       box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    }
+    .cluster-pin.has-mogger {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
     }
     .cluster-count {
       position: absolute;
@@ -373,6 +452,14 @@
       border-radius: 999px;
       line-height: 1.2;
     }
+    .cluster-crown {
+      position: absolute;
+      top: -11px;
+      left: -6px;
+      font-size: 13px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+
     .user-radar {
       width: 18px;
       height: 18px;
@@ -395,19 +482,84 @@
       100% { transform: scale(1.8); opacity: 0; }
     }
 
-    /* Pop-up & Entry Sekmeleri */
-    .pop-head { padding: 14px 16px 10px; background: linear-gradient(180deg, rgba(124,92,255,0.18), transparent); border-bottom: 1px solid var(--border); }
-    .pop-title { font-size: 15px; font-weight: 800; padding-right: 18px; }
-    .pop-sub { margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11.5px; color: var(--muted); }
-    .risk-pill { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .time-pill {
+    .src-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+      font-size: 10px;
+      font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .src-badge.gps {
+      background: rgba(46, 229, 157, 0.16);
+      border: 1px solid rgba(46, 229, 157, 0.45);
+      color: var(--ok);
+    }
+    .src-badge.ip {
       background: rgba(0, 229, 255, 0.14);
-      border: 1px solid rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(0, 229, 255, 0.4);
       color: var(--accent-2);
+    }
+    .src-badge.manual {
+      background: rgba(255, 183, 3, 0.16);
+      border: 1px solid rgba(255, 183, 3, 0.45);
+      color: var(--warn);
+    }
+
+    .mogger-banner {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(124, 92, 255, 0.16));
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .mogger-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .mogger-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .pop-head { padding: 13px 15px 10px; background: linear-gradient(180deg, rgba(124,92,255,0.18), transparent); border-bottom: 1px solid var(--border); }
+    .pop-title { font-size: 15px; font-weight: 800; padding-right: 18px; }
+    .pop-sub { margin-top: 5px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--muted); }
+    .risk-pill { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .time-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #dbe4f7;
+    }
+
+    .author-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 9px;
+      font-size: 11px;
     }
 
     .entry-switcher {
@@ -455,7 +607,7 @@
       color: #fff;
     }
 
-    .pop-body { padding: 12px 14px 14px; }
+    .pop-body { padding: 11px 14px 13px; }
     .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .tier-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
     .tier-card-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
@@ -470,24 +622,86 @@
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text); border-radius: 9px;
       padding: 7px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center;
       text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 5px;
+      transition: 0.15s;
     }
     .pop-btn:hover { background: rgba(255,255,255,0.1); }
+    .pop-btn.voted-up {
+      background: rgba(46, 229, 157, 0.22);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .pop-btn.voted-down {
+      background: rgba(255, 77, 109, 0.22);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
     .pop-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .pop-btn.gmaps { background: rgba(46, 229, 157, 0.14); border-color: rgba(46, 229, 157, 0.45); color: var(--ok); }
+    .pop-btn.vs-btn {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(249, 115, 22, 0.22));
+      border-color: rgba(250, 204, 21, 0.55);
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .pop-btn.gmaps { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.35); color: var(--accent-2); }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4, 6, 10, 0.78); backdrop-filter: blur(8px);
+      position: fixed; inset: 0; background: rgba(4, 6, 10, 0.8); backdrop-filter: blur(8px);
       z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
       background: var(--panel-solid); border: 1px solid rgba(124, 92, 255, 0.35);
       border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { font-size: 18px; font-weight: 800; }
     .close-x { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--panel-2);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+
+    .profile-avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .profile-avatar-lg {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #0b0e14;
+      border: 2px solid var(--accent-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
@@ -496,7 +710,8 @@
       color: var(--text); border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 13px; outline: none;
     }
     .form-control:focus { border-color: var(--accent); }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-row-2-time { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
     .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .tag-picker { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag-toggle {
@@ -507,11 +722,26 @@
     .loc-pill {
       font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 8px 10px;
       background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25);
-      border-radius: 10px; color: var(--accent-2); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-radius: 10px; color: var(--accent-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
 
+    .vs-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .vs-fighter { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; }
+    .vs-fighter.winner { border-color: var(--gold); box-shadow: 0 0 20px rgba(250, 204, 21, 0.25); }
+    .vs-preview {
+      width: 100%; height: 150px; border-radius: 10px; background: #0b0e14;
+      border: 1px dashed rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin: 8px 0; color: var(--muted); font-size: 12px;
+    }
+    .vs-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .vs-result-box {
+      background: rgba(124, 92, 255, 0.14); border: 1px solid rgba(124, 92, 255, 0.45);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.5; display: none;
+    }
+    .vs-result-box.open { display: block; }
+
     .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(390px, 92vw);
       background: var(--panel-solid); border-left: 1px solid var(--border); z-index: 1900;
       transform: translateX(100%); transition: transform 0.22s ease; display: flex; flex-direction: column; box-shadow: var(--shadow);
     }
@@ -534,7 +764,7 @@
 
     @media (max-width: 780px) {
       .search-wrap { order: 3; max-width: 100%; min-width: 100%; }
-      .form-row-3, .form-row-2 { grid-template-columns: 1fr; }
+      .form-row-3, .form-row-2, .form-row-2-time, .vs-arena { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -566,10 +796,17 @@
     <div class="right-controls">
       <div class="toolbar-group">
         <button class="btn" id="btnHeatmap">🔥 <span data-i18n="btn_heatmap">Isı Haritası</span></button>
+        <button class="btn" id="btnMoggers">👑 <span data-i18n="btn_moggers">Moggerler</span></button>
         <button class="btn" id="btnFeed">📡 <span data-i18n="btn_feed">Saha Akışı</span></button>
         <button class="btn" id="btnGlossary">📖 <span data-i18n="btn_glossary">Sözlük</span></button>
         <button class="btn btn-primary" id="btnOpenReport">＋ <span data-i18n="btn_report">Bölge Bildir</span></button>
       </div>
+
+      <button class="user-chip-btn" id="btnAccountMenu" type="button">
+        <span class="mini-avatar" id="headerAvatar">👤</span>
+        <span id="headerUsername">Giriş Yap</span>
+        <span id="headerBadges"></span>
+      </button>
 
       <div class="lang-switch" role="group" aria-label="Language Switcher">
         <button class="lang-btn active" id="langTR" data-lang="tr">TR</button>
@@ -610,6 +847,7 @@
     </div>
   </div>
 
+  <!-- Açılış Modalı -->
   <div class="modal-backdrop open" id="introModal">
     <div class="modal">
       <div class="modal-header">
@@ -617,7 +855,7 @@
         <button class="close-x" id="closeIntro">×</button>
       </div>
       <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;" data-i18n="intro_desc">
-        Bulunduğun veya gezdiğin bölgelerdeki en düşük, ortalama ve en yüksek (Apex) tier bildirimlerini saat bilgisiyle haritada gör, yeni saha bildirimi ekle ve yol tarifi al.
+        Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı VS ile Bölge Moggeri unvanını al!
       </p>
 
       <div id="introGeoDiag" style="display:none;font-size:12px;line-height:1.45;background:rgba(255,183,3,0.12);border:1px solid rgba(255,183,3,0.45);border-radius:10px;padding:10px 12px;margin-bottom:14px;color:#ffe5a3;"></div>
@@ -636,6 +874,124 @@
     </div>
   </div>
 
+  <!-- Giriş / Kayıt Modalı -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title" id="authModalTitle">moggFinder Hesabı</div>
+        <button class="close-x" id="closeAuth">×</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignIn" data-i18n="auth_signin">Giriş Yap (Sign In)</button>
+        <button type="button" class="auth-tab" id="tabSignUp" data-i18n="auth_signup">Kayıt Ol (Sign Up)</button>
+      </div>
+
+      <form id="signInForm">
+        <div class="form-group">
+          <label for="inUsername" data-i18n="lbl_username">Kullanıcı Adı</label>
+          <input id="inUsername" class="form-control" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="inPassword" data-i18n="lbl_password">Parola</label>
+          <input id="inPassword" type="password" class="form-control" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" data-i18n="btn_signin_submit">
+          Giriş Yap
+        </button>
+      </form>
+
+      <form id="signUpForm" style="display:none;">
+        <div class="profile-avatar-box">
+          <div class="profile-avatar-lg" id="signUpAvatarPreview">📷</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;" data-i18n="lbl_photo_verified">Profil Fotoğrafı (Yükleyen Verified Olur)</div>
+            <input id="upPhotoFile" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="upUsername" data-i18n="lbl_username">Kullanıcı Adı</label>
+          <input id="upUsername" class="form-control" required minlength="3" maxlength="24" autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="upPassword" data-i18n="lbl_password">Parola</label>
+          <input id="upPassword" type="password" class="form-control" required minlength="4" autocomplete="new-password" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="upAge" data-i18n="lbl_age">Yaş</label>
+            <input id="upAge" type="number" min="18" max="99" class="form-control" required placeholder="24" />
+          </div>
+          <div class="form-group">
+            <label for="upGender" data-i18n="lbl_gender">Cinsiyet</label>
+            <select id="upGender" class="form-control" required>
+              <option value="male" data-i18n="gender_male">Erkek</option>
+              <option value="female" data-i18n="gender_female">Kadın</option>
+              <option value="other" data-i18n="gender_other">Belirtmek İstemiyorum</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" data-i18n="btn_signup_submit">
+          Hesap Oluştur
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profil Düzenleme Modalı -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="profile_title">Profil & Doğrulama</div>
+        <button class="close-x" id="closeProfile">×</button>
+      </div>
+
+      <div class="profile-avatar-box">
+        <div class="profile-avatar-lg" id="profAvatarPreview">👤</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong id="profUsernameTitle" style="font-size:15px;">@user</strong>
+            <span id="profBadges"></span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;" id="profSubMeta">—</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--accent-2);margin-bottom:6px;" id="profVoteStats"></div>
+          <input id="profPhotoFile" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="profAge" data-i18n="lbl_age">Yaş</label>
+            <input id="profAge" type="number" min="18" max="99" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="profGender" data-i18n="lbl_gender">Cinsiyet</label>
+            <select id="profGender" class="form-control" required>
+              <option value="male" data-i18n="gender_male">Erkek</option>
+              <option value="female" data-i18n="gender_female">Kadın</option>
+              <option value="other" data-i18n="gender_other">Belirtmek İstemiyorum</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;padding:10px;" data-i18n="btn_save_profile">
+            Profili Güncelle
+          </button>
+          <button type="button" class="btn btn-danger" id="btnLogout" data-i18n="btn_logout">
+            Çıkış Yap
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bölge Bildir Modalı -->
   <div class="modal-backdrop" id="reportModal">
     <div class="modal">
       <div class="modal-header">
@@ -645,17 +1001,20 @@
 
       <form id="reportForm">
         <div class="form-group">
-          <label data-i18n="lbl_coords">Konum Koordinatı</label>
+          <label data-i18n="lbl_coords">Konum Koordinatı & Kaynağı</label>
           <div class="loc-pill">
-            <span id="reportCoordText">—</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span id="reportCoordText">—</span>
+              <span id="reportSourceBadge" class="src-badge manual">✍️ Manuel</span>
+            </div>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px;" id="btnUseMyLoc" data-i18n="btn_use_my_loc">Konumum</button>
+              <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px;" id="btnUseMyLoc" data-i18n="btn_use_my_loc">GPS Konumum</button>
               <button type="button" class="btn btn-cyan" style="padding:4px 8px;font-size:11px;" id="btnPickReportLoc" data-i18n="btn_pick_on_map">Haritadan Seç</button>
             </div>
           </div>
         </div>
 
-        <div class="form-row-2">
+        <div class="form-row-2-time">
           <div class="form-group">
             <label for="repName" data-i18n="lbl_place">Mekan / Semt Adı</label>
             <input id="repName" class="form-control" required data-i18n-placeholder="ph_place" placeholder="Örn: Bebek Kahve, Moda Parkı..." />
@@ -698,6 +1057,55 @@
     </div>
   </div>
 
+  <!-- Bölge Moggeri VS Modalı -->
+  <div class="modal-backdrop" id="vsModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <div class="modal-title">⚔️ <span id="vsModalTitle">Bölge Moggeri VS</span></div>
+        <button class="close-x" id="closeVs">×</button>
+      </div>
+
+      <div id="vsGpsStatus" style="font-size:12px;padding:9px 11px;border-radius:10px;margin-bottom:12px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.35);color:var(--accent-2);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span id="vsGpsText">Konum doğrulanıyor...</span>
+        <button type="button" class="btn btn-cyan" style="padding:4px 8px;font-size:11px;" id="btnVerifyVsGps">🎯 GPS Doğrula</button>
+      </div>
+
+      <div class="vs-arena">
+        <div class="vs-fighter" id="vsCard1">
+          <div style="font-size:11px;color:var(--accent-2);font-weight:700;" data-i18n="vs_challenger">MEYDAN OKUYAN (SEN)</div>
+          <input id="vsName1" class="form-control" style="margin-top:6px;padding:6px 8px;font-size:12px;" data-i18n-placeholder="vs_ph_name" placeholder="Kullanıcı adın..." />
+          <div class="vs-preview" id="vsPreview1">📷 Fotoğraf seç</div>
+          <input id="vsFile1" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
+        </div>
+
+        <div class="vs-fighter" id="vsCard2">
+          <div style="font-size:11px;color:var(--gold);font-weight:700;" id="vsRole2Label">RAKİP / MEVCUT MOGGER</div>
+          <input id="vsName2" class="form-control" style="margin-top:6px;padding:6px 8px;font-size:12px;" data-i18n-placeholder="vs_ph_opp" placeholder="Rakip adı..." />
+          <div class="vs-preview" id="vsPreview2">📷 Fotoğraf seç</div>
+          <input id="vsFile2" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
+        </div>
+      </div>
+
+      <div class="vs-result-box" id="vsResultBox"></div>
+
+      <button type="button" class="btn btn-gold" style="width:100%;justify-content:center;padding:11px;" id="btnRunAiVs">
+        🤖 <span data-i18n="vs_run_ai">AI Analizini Başlat & Bölge Moggerini Seç</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bölge Moggerleri Liderlik Modalı -->
+  <div class="modal-backdrop" id="moggersModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">👑 <span data-i18n="moggers_title">Bölge Moggerleri (Muhtarlar)</span></div>
+        <button class="close-x" id="closeMoggers">×</button>
+      </div>
+      <div id="moggersContent"></div>
+    </div>
+  </div>
+
+  <!-- Tier Sözlüğü Modalı -->
   <div class="modal-backdrop" id="glossaryModal">
     <div class="modal">
       <div class="modal-header">
@@ -708,6 +1116,7 @@
     </div>
   </div>
 
+  <!-- Saha Akışı Çekmecesi -->
   <aside class="drawer" id="feedDrawer">
     <div class="drawer-head">
       <strong style="font-size:15px;" data-i18n="feed_title">Canlı Saha Akışı</strong>
@@ -761,6 +1170,7 @@
         time_30d: 'Aylık (30G)',
         time_all: 'Tümü',
         btn_heatmap: 'Isı Haritası',
+        btn_moggers: 'Moggerler',
         btn_feed: 'Saha Akışı',
         btn_glossary: 'Sözlük',
         btn_report: 'Bölge Bildir',
@@ -774,13 +1184,39 @@
         btn_gps: 'GPS Konumum',
         btn_ip: 'IP Konum',
         btn_pick_loc: 'Haritadan Seç',
-        intro_desc: 'Bulunduğun veya gezdiğin bölgelerdeki en düşük, ortalama ve en yüksek (Apex) tier bildirimlerini saat bilgisiyle haritada gör, yeni saha bildirimi ekle ve yol tarifi al.',
+        intro_desc: 'Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı VS ile Bölge Moggeri unvanını al!',
         intro_btn_gps: 'Tarayıcı Konum İzni Ver (GPS)',
         intro_btn_ip: 'IP Tabanlı Yaklaşık Konum Kullan',
         intro_btn_manual: 'Haritada Manuel Gez (İstanbul)',
+        header_login: 'Giriş Yap',
+        auth_signin: 'Giriş Yap (Sign In)',
+        auth_signup: 'Kayıt Ol (Sign Up)',
+        lbl_username: 'Kullanıcı Adı',
+        lbl_password: 'Parola',
+        lbl_age: 'Yaş',
+        lbl_gender: 'Cinsiyet',
+        lbl_photo_verified: 'Profil Fotoğrafı (Yükleyen Verified Olur)',
+        gender_male: 'Erkek',
+        gender_female: 'Kadın',
+        gender_other: 'Belirtmek İstemiyorum',
+        btn_signin_submit: 'Giriş Yap',
+        btn_signup_submit: 'Hesap Oluştur',
+        profile_title: 'Profil & Doğrulama',
+        btn_save_profile: 'Profili Güncelle',
+        btn_logout: 'Çıkış Yap',
+        verified_badge: '✓ Verified',
+        trust_reliable: '🛡️ Güvenilir',
+        trust_unreliable: '⚠️ Güvenilmez',
+        toast_auth_required: 'Bu işlem için önce giriş yapmalısın.',
+        toast_user_exists: 'Bu kullanıcı adı zaten alınmış.',
+        toast_invalid_login: 'Kullanıcı adı veya parola hatalı.',
+        toast_signup_ok: 'Hesap oluşturuldu ve giriş yapıldı!',
+        toast_signin_ok: 'Hoş geldin!',
+        toast_profile_saved: 'Profil güncellendi.',
+        toast_logged_out: 'Oturum kapatıldı.',
         report_title: 'Yeni Saha Bildirimi',
-        lbl_coords: 'Konum Koordinatı',
-        btn_use_my_loc: 'Konumum',
+        lbl_coords: 'Konum Koordinatı & Kaynağı',
+        btn_use_my_loc: 'GPS Konumum',
         btn_pick_on_map: 'Haritadan Seç',
         lbl_place: 'Mekan / Semt Adı',
         ph_place: 'Örn: Bebek Kahve, Moda Parkı...',
@@ -793,15 +1229,33 @@
         ph_note: 'Kalabalık durumu, boy/çerçeve profili, dikkat çeken detaylar...',
         btn_submit_report: 'Bildirimi Haritaya Ekle',
         glossary_title: 'Mogging & Tier Sözlüğü',
+        moggers_title: 'Bölge Moggerleri (Muhtarlar)',
+        moggers_empty: 'Henüz hiçbir bölgede VS yapılmadı. Bir mekana tıklayıp "VS At" ile ilk Bölge Moggeri olabilirsin!',
         feed_title: 'Canlı Saha Akışı',
         feed_empty: 'Henüz saha bildirimi yok. Sağ üstteki "Bölge Bildir" ile ilk kaydı ekleyebilirsin.',
-        pop_entry: 'Kayıt',
         pop_min: 'En Düşük',
         pop_avg: 'Ortalama',
         pop_max: 'Apex',
-        pop_based: 'Based / Onayla',
-        pop_add_here: '+ Yeni Kayıt Ekle',
-        pop_directions: 'Google Haritalar Yol Tarifi',
+        pop_based: 'Based',
+        pop_cap: 'Cap',
+        pop_add_here: '+ Yeni Kayıt',
+        pop_vs: '⚔️ VS At',
+        pop_directions: 'Yol Tarifi',
+        mogger_crown: 'Bölge Moggeri',
+        mogger_none: 'Henüz Bölge Moggeri yok',
+        src_badge_gps: '🛰️ GPS Doğrulanmış',
+        src_badge_ip: '🌐 IP Konum',
+        src_badge_manual: '✍️ Manuel Giriş',
+        vs_challenger: 'MEYDAN OKUYAN (SEN)',
+        vs_opponent: 'RAKİP',
+        vs_current_mogger: 'MEVCUT BÖLGE MOGGERİ',
+        vs_ph_name: 'Kullanıcı adın...',
+        vs_ph_opp: 'Rakip adı...',
+        vs_run_ai: 'AI Analizini Başlat & Bölge Moggerini Seç',
+        vs_gps_ok: 'Konum doğrulandı: Bölgeye uzaklığın',
+        vs_gps_far: 'VS için bölgede olmalısın! Uzaklığın',
+        vs_gps_need: 'VS başlatmak için önce "GPS Doğrula" butonuna basıp bölgede olduğunu kanıtla.',
+        vs_need_photos: 'Lütfen her iki taraf için de fotoğraf yükleyin ve isim girin.',
         risk_low: 'Düşük Mog Riski',
         risk_mid: 'Orta Mog Riski',
         risk_high: 'Yüksek Mog Riski',
@@ -811,9 +1265,10 @@
         toast_gps_ok: 'Tarayıcı GPS konumu alındı.',
         toast_ip_ok: 'IP tabanlı yaklaşık konum ayarlandı.',
         toast_ip_fail: 'IP konumu alınamadı, haritadan manuel seçebilirsin.',
-        toast_loc_manual: 'Konumun haritada güncellendi.',
-        toast_report_added: 'Saha bildirimi buluta kaydedildi.',
-        toast_based: 'Onay (+1 Based) kaydedildi.',
+        toast_loc_manual: 'Konumun haritada manuel olarak güncellendi.',
+        toast_report_added: 'Saha bildirimi kaydedildi.',
+        toast_vote_saved: 'Oyun kaydedildi.',
+        toast_vote_removed: 'Oyun geri alındı.',
         toast_need_coords: 'Lütfen önce haritadan veya konumundan bir nokta seç.',
         toast_local_only: 'Bulut bağlantısı yok; kayıt lokal tutuldu.',
         toast_db_err: 'Bulut senkronizasyon hatası (RLS veya URL kontrol edin).',
@@ -827,13 +1282,13 @@
         src_manual: 'Manuel Seçim',
         leaflet_blocked: 'Leaflet harita kütüphanesi ağ/güvenlik duvarı nedeniyle yüklenemedi (L is not defined).',
         geo_err_unsupported: 'Tarayıcın Geolocation API desteklemiyor.',
-        geo_err_insecure: 'Güvensiz bağlam (file:// veya HTTP). GPS için localhost veya HTTPS gerekir. IP konumuna geçiliyor...',
-        geo_err_iframe: 'iframe kısıtı nedeniyle konum penceresi engellendi. IP konumuna geçiliyor...',
-        geo_err_denied: 'Tarayıcıda konum izni Engelli. IP konumuna geçiliyor...',
-        geo_err_user_denied: 'Konum izni reddedildi. IP konumuna geçiliyor...',
-        geo_err_unavailable: 'Cihaz konumu belirlenemedi. IP konumuna geçiliyor...',
-        geo_err_timeout: 'Konum isteği zaman aşımına uğradı. IP konumuna geçiliyor...',
-        geo_err_generic: 'Tarayıcı konumu alınamadı. IP konumuna geçiliyor...'
+        geo_err_insecure: 'Güvensiz bağlam (file:// veya HTTP). GPS için localhost veya HTTPS gerekir.',
+        geo_err_iframe: 'iframe kısıtı nedeniyle konum penceresi engellendi.',
+        geo_err_denied: 'Tarayıcıda konum izni Engelli.',
+        geo_err_user_denied: 'Konum izni reddedildi.',
+        geo_err_unavailable: 'Cihaz konumu belirlenemedi.',
+        geo_err_timeout: 'Konum isteği zaman aşımına uğradı.',
+        geo_err_generic: 'Tarayıcı konumu alınamadı.'
       },
       en: {
         search_placeholder: 'Search district, venue, or area...',
@@ -841,6 +1296,7 @@
         time_30d: 'Monthly (30D)',
         time_all: 'All Time',
         btn_heatmap: 'Heatmap',
+        btn_moggers: 'Moggers',
         btn_feed: 'Field Feed',
         btn_glossary: 'Glossary',
         btn_report: 'Report Area',
@@ -854,13 +1310,39 @@
         btn_gps: 'GPS Locate',
         btn_ip: 'IP Locate',
         btn_pick_loc: 'Pick on Map',
-        intro_desc: 'Explore individual lowest, average, and Apex male tier reports with timestamps on the map, submit field reports, and get Google Maps directions.',
+        intro_desc: 'Create an account, upload your profile photo to become Verified, explore area tier reports, and battle in location-verified AI VS to become the Area Mogger!',
         intro_btn_gps: 'Allow Browser Location (GPS)',
         intro_btn_ip: 'Use Approximate IP Location',
         intro_btn_manual: 'Browse Map Manually (Istanbul)',
+        header_login: 'Sign In',
+        auth_signin: 'Sign In',
+        auth_signup: 'Sign Up',
+        lbl_username: 'Username',
+        lbl_password: 'Password',
+        lbl_age: 'Age',
+        lbl_gender: 'Gender',
+        lbl_photo_verified: 'Profile Photo (Upload to get Verified)',
+        gender_male: 'Male',
+        gender_female: 'Female',
+        gender_other: 'Prefer not to say',
+        btn_signin_submit: 'Sign In',
+        btn_signup_submit: 'Create Account',
+        profile_title: 'Profile & Verification',
+        btn_save_profile: 'Save Profile',
+        btn_logout: 'Log Out',
+        verified_badge: '✓ Verified',
+        trust_reliable: '🛡️ Trusted',
+        trust_unreliable: '⚠️ Untrusted',
+        toast_auth_required: 'Please sign in first to perform this action.',
+        toast_user_exists: 'This username is already taken.',
+        toast_invalid_login: 'Invalid username or password.',
+        toast_signup_ok: 'Account created and signed in!',
+        toast_signin_ok: 'Welcome back!',
+        toast_profile_saved: 'Profile updated.',
+        toast_logged_out: 'Signed out.',
         report_title: 'New Field Report',
-        lbl_coords: 'Coordinates',
-        btn_use_my_loc: 'My Location',
+        lbl_coords: 'Coordinates & Source',
+        btn_use_my_loc: 'My GPS',
         btn_pick_on_map: 'Pick on Map',
         lbl_place: 'Venue / District Name',
         ph_place: 'e.g. Bebek Coffee, Moda Park...',
@@ -873,15 +1355,33 @@
         ph_note: 'Crowd level, height/frame profile, standout traits...',
         btn_submit_report: 'Add Report to Map',
         glossary_title: 'Mogging & Tier Glossary',
+        moggers_title: 'Area Moggers (Local Kings)',
+        moggers_empty: 'No VS battles yet. Click any venue and press "VS Battle" to claim the crown!',
         feed_title: 'Live Field Feed',
-        feed_empty: 'No field reports yet. Click "Report Area" in the top right to add the first entry.',
-        pop_entry: 'Entry',
+        feed_empty: 'No field reports yet. Click "Report Area" to add the first entry.',
         pop_min: 'Lowest',
         pop_avg: 'Average',
         pop_max: 'Apex',
-        pop_based: 'Based / Verify',
-        pop_add_here: '+ Add New Entry',
-        pop_directions: 'Google Maps Directions',
+        pop_based: 'Based',
+        pop_cap: 'Cap',
+        pop_add_here: '+ New Entry',
+        pop_vs: '⚔️ VS Battle',
+        pop_directions: 'Directions',
+        mogger_crown: 'Area Mogger',
+        mogger_none: 'No Area Mogger yet',
+        src_badge_gps: '🛰️ GPS Verified',
+        src_badge_ip: '🌐 IP Approx',
+        src_badge_manual: '✍️ Manual Input',
+        vs_challenger: 'CHALLENGER (YOU)',
+        vs_opponent: 'OPPONENT',
+        vs_current_mogger: 'CURRENT AREA MOGGER',
+        vs_ph_name: 'Your username...',
+        vs_ph_opp: 'Opponent name...',
+        vs_run_ai: 'Run AI Analysis & Crown Area Mogger',
+        vs_gps_ok: 'Location verified: Distance to venue',
+        vs_gps_far: 'You must be at the venue for VS! Distance:',
+        vs_gps_need: 'Click "Verify GPS" to prove you are physically at this venue.',
+        vs_need_photos: 'Please upload photos and enter names for both sides.',
         risk_low: 'Low Mog Risk',
         risk_mid: 'Moderate Mog Risk',
         risk_high: 'High Mog Risk',
@@ -890,13 +1390,14 @@
         pick_report_msg: 'Click anywhere on the map to place your report',
         toast_gps_ok: 'Browser GPS location acquired.',
         toast_ip_ok: 'Approximate IP location set.',
-        toast_ip_fail: 'IP location failed; you can pick a spot manually.',
-        toast_loc_manual: 'Your map location was updated.',
-        toast_report_added: 'Field report saved to cloud.',
-        toast_based: 'Verification (+1 Based) saved.',
+        toast_ip_fail: 'IP location failed; pick manually.',
+        toast_loc_manual: 'Your map location was manually updated.',
+        toast_report_added: 'Field report saved.',
+        toast_vote_saved: 'Vote recorded.',
+        toast_vote_removed: 'Vote removed.',
         toast_need_coords: 'Please select a location on the map first.',
         toast_local_only: 'Cloud offline; saved locally.',
-        toast_db_err: 'Cloud sync error (check Project URL or RLS policy).',
+        toast_db_err: 'Cloud sync error (check URL or RLS).',
         search_local: 'Saved Venue',
         search_osm: 'Map Result',
         search_empty: 'No results found.',
@@ -905,15 +1406,15 @@
         src_gps: 'Browser GPS',
         src_ip: 'IP Approx',
         src_manual: 'Manual Pin',
-        leaflet_blocked: 'Leaflet map library could not load due to network/firewall blocks (L is not defined).',
+        leaflet_blocked: 'Leaflet map library could not load (L is not defined).',
         geo_err_unsupported: 'Geolocation API not supported.',
-        geo_err_insecure: 'Insecure context (file:// or HTTP). Falling back to IP location...',
-        geo_err_iframe: 'Blocked by iframe policy. Falling back to IP location...',
-        geo_err_denied: 'Location permission blocked in browser. Falling back to IP location...',
-        geo_err_user_denied: 'Location permission denied. Falling back to IP location...',
-        geo_err_unavailable: 'Position unavailable. Falling back to IP location...',
-        geo_err_timeout: 'Location timed out. Falling back to IP location...',
-        geo_err_generic: 'Could not get browser location. Falling back to IP location...'
+        geo_err_insecure: 'Insecure context (file:// or HTTP).',
+        geo_err_iframe: 'Blocked by iframe policy.',
+        geo_err_denied: 'Location permission blocked in browser.',
+        geo_err_user_denied: 'Location permission denied.',
+        geo_err_unavailable: 'Position unavailable.',
+        geo_err_timeout: 'Location timed out.',
+        geo_err_generic: 'Could not get browser location.'
       }
     };
 
@@ -928,8 +1429,11 @@
     ];
 
     const TAGS = ['Heightmog', 'Framemog', 'Bonemog', 'Jawmog', 'Hairmog', 'Eye Area', 'Status/Style', 'Gym/Physique'];
-    const STORAGE_KEY = 'moggfinder_reports_v6';
-    const LANG_KEY = 'moggfinder_lang_v6';
+    const STORAGE_KEY = 'moggfinder_reports_v9';
+    const MOGGER_STORAGE_KEY = 'moggfinder_moggers_v9';
+    const USERS_STORAGE_KEY = 'moggfinder_users_v9';
+    const SESSION_KEY = 'moggfinder_session_v9';
+    const LANG_KEY = 'moggfinder_lang_v9';
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'tr';
     let globalTimeRange = 'all';
@@ -944,7 +1448,6 @@
     let activeEntryIndex = 0;
 
     function daysAgo(d) { return Date.now() - d * 24 * 60 * 60 * 1000; }
-
     function getCurrentHHMM() {
       const now = new Date();
       return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -953,9 +1456,7 @@
     function formatEntryDateTime(rep) {
       const dt = new Date(rep.createdAt || Date.now());
       const dateStr = dt.toLocaleDateString(currentLang === 'tr' ? 'tr-TR' : 'en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
+        day: '2-digit', month: '2-digit', year: 'numeric'
       });
       const timeStr = rep.observedTime || (String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0'));
       return `${dateStr} • ${timeStr}`;
@@ -965,6 +1466,12 @@
       if (rep.observedTime) return rep.observedTime;
       const dt = new Date(rep.createdAt || Date.now());
       return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    }
+
+    function getSourceBadgeHtml(source) {
+      if (source === 'gps') return `<span class="src-badge gps">${t('src_badge_gps')}</span>`;
+      if (source === 'ip') return `<span class="src-badge ip">${t('src_badge_ip')}</span>`;
+      return `<span class="src-badge manual">${t('src_badge_manual')}</span>`;
     }
 
     function hasSharedDb() {
@@ -987,31 +1494,125 @@
       }
     }
 
-    function loadLocalReports() {
+    function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (parsed !== null && typeof parsed === 'object') return parsed;
         }
       } catch (_) {}
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-      return [];
+      return fallback;
     }
 
-    let reports = loadLocalReports();
+    let reports = loadJson(STORAGE_KEY, []);
+    let areaMoggers = loadJson(MOGGER_STORAGE_KEY, {});
+    let usersMap = loadJson(USERS_STORAGE_KEY, {});
+    let currentUsername = localStorage.getItem(SESSION_KEY) || null;
 
-    function saveLocalReports() {
+    function getCurrentUser() {
+      if (!currentUsername) return null;
+      return usersMap[currentUsername.toLowerCase()] || null;
+    }
+
+    function saveLocalState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+      localStorage.setItem(MOGGER_STORAGE_KEY, JSON.stringify(areaMoggers));
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersMap));
+      if (currentUsername) localStorage.setItem(SESSION_KEY, currentUsername);
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    async function hashPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(password);
+        const buf = await window.crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'plain_' + btoa(unescape(encodeURIComponent(password)));
+    }
+
+    function formatGenderShort(g) {
+      if (g === 'male') return currentLang === 'tr' ? 'E' : 'M';
+      if (g === 'female') return currentLang === 'tr' ? 'K' : 'F';
+      return '—';
+    }
+
+    /* Kullanıcı Bildirimleri Üzerinden Güvenilir / Güvenilmez Hesabı */
+    function getUserReputation(username) {
+      if (!username) return { status: null, up: 0, down: 0, total: 0, capRatio: 0 };
+      const uLower = username.toLowerCase();
+      let up = 0;
+      let down = 0;
+
+      reports.forEach(r => {
+        if ((r.authorUsername || '').toLowerCase() !== uLower) return;
+        const mapObj = (r.voterMap && typeof r.voterMap === 'object') ? r.voterMap : {};
+        let rUp = 0;
+        let rDown = 0;
+        Object.values(mapObj).forEach(v => {
+          if (v === 'up') rUp++;
+          else if (v === 'down') rDown++;
+        });
+        if (Object.keys(mapObj).length === 0) {
+          rUp = Number(r.votes || 0);
+          rDown = Number(r.downvotes || 0);
+        }
+        up += rUp;
+        down += rDown;
+      });
+
+      const total = up + down;
+      const capRatio = total > 0 ? down / total : 0;
+      const basedRatio = total > 0 ? up / total : 0;
+      const net = up - down;
+
+      let status = null;
+      if (total >= 2 && (capRatio >= 0.55 || net <= -2)) {
+        status = 'unreliable';
+      } else if (total >= 2 && (basedRatio >= 0.65 || (net >= 2 && capRatio < 0.35))) {
+        status = 'reliable';
+      }
+
+      return { status, up, down, total, capRatio };
+    }
+
+    function getTrustBadgeHtml(username) {
+      const rep = getUserReputation(username);
+      if (rep.status === 'unreliable') {
+        return `<span class="trust-pill unreliable">${t('trust_unreliable')}</span>`;
+      }
+      if (rep.status === 'reliable') {
+        return `<span class="trust-pill reliable">${t('trust_reliable')}</span>`;
+      }
+      return '';
+    }
+
+    function updateHeaderUserUI() {
+      const user = getCurrentUser();
+      const avatarEl = document.getElementById('headerAvatar');
+      const nameEl = document.getElementById('headerUsername');
+      const badgesEl = document.getElementById('headerBadges');
+
+      if (!user) {
+        avatarEl.innerHTML = '👤';
+        nameEl.textContent = t('header_login');
+        badgesEl.innerHTML = '';
+        return;
+      }
+
+      avatarEl.innerHTML = user.photoDataUrl
+        ? `<img src="${user.photoDataUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`
+        : '👤';
+      nameEl.textContent = `@${user.username}`;
+      badgesEl.innerHTML =
+        (user.verified ? `<span class="verified-pill">${t('verified_badge')}</span>` : '') +
+        getTrustBadgeHtml(user.username);
     }
 
     function getSupabaseHeaders(extra = {}) {
       const key = SHARED_CONFIG.publishableKey;
-      return {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        ...extra
-      };
+      return { apikey: key, Authorization: `Bearer ${key}`, ...extra };
     }
 
     async function fetchSharedReports() {
@@ -1021,25 +1622,43 @@
       }
       try {
         const base = SHARED_CONFIG.supabaseUrl.replace(/\/+$/, '');
-        const endpoint = `${base}/rest/v1/${SHARED_CONFIG.table}?select=data&order=created_at.desc`;
+        const endpoint = `${base}/rest/v1/${SHARED_CONFIG.table}?select=id,data&order=created_at.desc`;
         const res = await fetch(endpoint, { headers: getSupabaseHeaders() });
         if (!res.ok) {
           updateSyncBadge(false);
           return;
         }
         const rows = await res.json();
-        const remoteItems = rows.map(r => r.data).filter(Boolean);
         updateSyncBadge(true);
-        reports = remoteItems;
-        saveLocalReports();
+
+        const nextReports = [];
+        const nextMoggers = {};
+        const nextUsers = { ...usersMap };
+
+        rows.forEach(row => {
+          if (!row || !row.data) return;
+          if (row.data.__type === 'mogger_crown') {
+            nextMoggers[row.data.clusterKey] = row.data;
+          } else if (row.data.__type === 'user_profile') {
+            nextUsers[row.data.username.toLowerCase()] = row.data;
+          } else {
+            nextReports.push(row.data);
+          }
+        });
+
+        reports = nextReports;
+        areaMoggers = { ...areaMoggers, ...nextMoggers };
+        usersMap = nextUsers;
+        saveLocalState();
+        updateHeaderUserUI();
         renderAll(true);
       } catch (_) {
         updateSyncBadge(false);
       }
     }
 
-    async function persistReportToShared(rep, silent = false) {
-      saveLocalReports();
+    async function persistRowToShared(id, payload, createdAt, silent = false) {
+      saveLocalState();
       if (!hasSharedDb()) return false;
       try {
         const base = SHARED_CONFIG.supabaseUrl.replace(/\/+$/, '');
@@ -1050,7 +1669,7 @@
             'Content-Type': 'application/json',
             Prefer: 'resolution=merge-duplicates'
           }),
-          body: JSON.stringify([{ id: rep.id, data: rep, created_at: rep.createdAt }])
+          body: JSON.stringify([{ id, data: payload, created_at: createdAt }])
         });
         if (!res.ok) {
           updateSyncBadge(false);
@@ -1078,12 +1697,31 @@
         .trim();
     }
     function getTier(id) { return TIERS[Math.max(1, Math.min(7, Math.round(id))) - 1]; }
-    function scoreToPsl(s) { return (2.0 + ((s - 1) / 6) * 5.0).toFixed(1); }
     function getRiskInfo(avg) {
       if (avg >= 5.4) return { label: t('risk_extreme'), bg: 'rgba(168,85,247,0.22)', color: '#d8b4fe' };
       if (avg >= 4.5) return { label: t('risk_high'), bg: 'rgba(255,77,109,0.22)', color: '#ff8fa3' };
       if (avg >= 3.5) return { label: t('risk_mid'), bg: 'rgba(255,183,3,0.22)', color: '#ffd166' };
       return { label: t('risk_low'), bg: 'rgba(46,229,157,0.2)', color: '#6ee7b7' };
+    }
+
+    function getVoteStats(rep) {
+      const mapObj = (rep.voterMap && typeof rep.voterMap === 'object') ? rep.voterMap : {};
+      let up = 0;
+      let down = 0;
+      Object.values(mapObj).forEach(v => {
+        if (v === 'up') up++;
+        else if (v === 'down') down++;
+      });
+      if (Object.keys(mapObj).length === 0 && typeof rep.votes === 'number' && rep.votes > 0) {
+        up = rep.votes;
+      }
+      const user = getCurrentUser();
+      const voterKey = user ? `u_${user.username.toLowerCase()}` : null;
+      return {
+        up,
+        down,
+        myVote: voterKey ? (mapObj[voterKey] || null) : null
+      };
     }
 
     let map = null;
@@ -1134,7 +1772,7 @@
           setUserLocation(lat, lng, 'manual');
           showToast(t('toast_loc_manual'));
         } else if (activeMode === 'report') {
-          reportCoords = { lat, lng };
+          reportCoords = { lat, lng, source: 'manual' };
           updateReportCoordUI();
           openModal('reportModal');
         }
@@ -1182,7 +1820,10 @@
       return items.filter(i => i.createdAt >= cutoff);
     }
 
-    /* Aynı noktadaki entry'ler ortalama alınmadan ayrı kayıtlar olarak gruplanır */
+    function getClusterKey(lat, lng, normName) {
+      return `${lat.toFixed(4)}_${lng.toFixed(4)}_${normName || 'spot'}`;
+    }
+
     function buildClusters() {
       const clusters = [];
       const sortedReports = [...reports].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1205,6 +1846,7 @@
         } else {
           clusters.push({
             id: rep.id,
+            clusterKey: getClusterKey(rep.lat, rep.lng, repNorm),
             name: rep.name,
             normName: repNorm,
             lat: rep.lat,
@@ -1218,6 +1860,16 @@
         c.items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       });
       return clusters;
+    }
+
+    function getClusterMogger(cluster) {
+      if (areaMoggers[cluster.clusterKey]) return areaMoggers[cluster.clusterKey];
+      for (const m of Object.values(areaMoggers)) {
+        if (m && typeof m.lat === 'number' && haversineMeters(cluster.lat, cluster.lng, m.lat, m.lng) <= 60) {
+          return m;
+        }
+      }
+      return null;
     }
 
     function getGoogleMapsUrl(lat, lng) {
@@ -1241,12 +1893,64 @@
       const risk = getRiskInfo(item.avgTier);
       const gmapsUrl = getGoogleMapsUrl(cluster.lat, cluster.lng);
       const dateTimeLabel = formatEntryDateTime(item);
+      const voteInfo = getVoteStats(item);
+      const mogger = getClusterMogger(cluster);
+
+      const authorProfile = item.authorUsername ? usersMap[item.authorUsername.toLowerCase()] : null;
+      const authorName = authorProfile ? authorProfile.username : (item.authorUsername || 'Anonim');
+      const authorVerified = authorProfile ? authorProfile.verified : Boolean(item.authorVerified);
+      const authorPhoto = authorProfile ? authorProfile.photoDataUrl : item.authorPhoto;
+      const authorAge = authorProfile ? authorProfile.age : item.authorAge;
+      const authorGender = authorProfile ? authorProfile.gender : item.authorGender;
+      const authorMeta = authorAge ? `(${authorAge}, ${formatGenderShort(authorGender)})` : '';
+
+      const authorBarHtml = `
+        <div class="author-bar">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            ${authorPhoto
+              ? `<img src="${authorPhoto}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid var(--accent-2);" />`
+              : `<span style="width:22px;height:22px;border-radius:50%;background:var(--panel-2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;">👤</span>`}
+            <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${escapeHtml(authorName)}</strong>
+            <span style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;">${escapeHtml(authorMeta)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+            ${authorVerified ? `<span class="verified-pill">${t('verified_badge')}</span>` : ''}
+            ${getTrustBadgeHtml(authorName)}
+          </div>
+        </div>
+      `;
+
+      const moggerTrustHtml = mogger ? getTrustBadgeHtml(mogger.name) : '';
+      const moggerHtml = mogger
+        ? `
+          <div class="mogger-banner">
+            <div class="mogger-banner-left">
+              ${mogger.photoDataUrl ? `<img class="mogger-avatar" src="${mogger.photoDataUrl}" alt="Mogger" />` : '<span>👑</span>'}
+              <div style="min-width:0;">
+                <div style="font-size:10px;color:var(--gold);font-weight:700;">👑 ${t('mogger_crown')}</div>
+                <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${escapeHtml(mogger.name)}
+                  ${mogger.verified ? `<span class="verified-pill" style="margin-left:3px;">✓</span>` : ''}
+                  ${moggerTrustHtml}
+                  <span style="color:var(--accent-2);font-family:'JetBrains Mono',monospace;">(PSL ${Number(mogger.psl || 6.0).toFixed(1)})</span>
+                </div>
+              </div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);">${mogger.wins || 1}W</span>
+          </div>
+        `
+        : `
+          <div class="mogger-banner" style="opacity:0.85;">
+            <span style="font-size:11px;color:var(--muted);">👑 ${t('mogger_none')}</span>
+          </div>
+        `;
 
       let tabsHtml = '';
       if (list.length > 1) {
         const tabButtons = list.map((entry, idx) => {
           const activeCls = idx === safeIdx ? 'active' : '';
-          return `<button type="button" class="entry-tab ${activeCls}" onclick="switchClusterEntry('${cluster.id}', ${idx}, event)">#${idx + 1} (${escapeHtml(getShortTime(entry))})</button>`;
+          const srcIcon = entry.coordSource === 'gps' ? '🛰️' : entry.coordSource === 'ip' ? '🌐' : '✍️';
+          return `<button type="button" class="entry-tab ${activeCls}" onclick="switchClusterEntry('${cluster.id}', ${idx}, event)">${srcIcon} #${idx + 1} (${escapeHtml(getShortTime(entry))})</button>`;
         }).join('');
 
         const prevIdx = (safeIdx - 1 + list.length) % list.length;
@@ -1265,13 +1969,15 @@
         <div class="pop-head">
           <div class="pop-title">${escapeHtml(item.name || cluster.name)}</div>
           <div class="pop-sub">
+            ${getSourceBadgeHtml(item.coordSource)}
             <span class="time-pill">🕒 ${escapeHtml(dateTimeLabel)}</span>
             <span class="risk-pill" style="background:${risk.bg};color:${risk.color}">${risk.label}</span>
-            ${list.length > 1 ? `<span>(${safeIdx + 1}/${list.length})</span>` : ''}
           </div>
+          ${moggerHtml}
         </div>
         ${tabsHtml}
         <div class="pop-body">
+          ${authorBarHtml}
           <div class="tier-grid">
             <div class="tier-card">
               <div class="tier-card-lbl">${t('pop_min')}</div>
@@ -1292,8 +1998,10 @@
           ${(item.tags && item.tags.length) ? `<div class="tag-list">${item.tags.map(tg => `<span class="tag-chip">#${escapeHtml(tg)}</span>`).join('')}</div>` : ''}
           ${item.note ? `<div class="pop-note">${escapeHtml(item.note)}</div>` : ''}
           <div class="pop-actions">
-            <button type="button" class="pop-btn" onclick="upvoteReport('${item.id}', '${cluster.id}', ${safeIdx}, event)">▲ ${t('pop_based')} (${item.votes || 0})</button>
-            <button type="button" class="pop-btn primary" onclick="openReportAt(${cluster.lat}, ${cluster.lng}, '${escapeHtml(item.name || cluster.name).replace(/'/g, "\\'")}')">${t('pop_add_here')}</button>
+            <button type="button" class="pop-btn ${voteInfo.myVote === 'up' ? 'voted-up' : ''}" onclick="voteReport('${item.id}', 'up', '${cluster.id}', ${safeIdx}, event)">▲ ${t('pop_based')} (${voteInfo.up})</button>
+            <button type="button" class="pop-btn ${voteInfo.myVote === 'down' ? 'voted-down' : ''}" onclick="voteReport('${item.id}', 'down', '${cluster.id}', ${safeIdx}, event)">▼ ${t('pop_cap')} (${voteInfo.down})</button>
+            <button type="button" class="pop-btn vs-btn" onclick="openVsModal('${cluster.id}')">${t('pop_vs')}</button>
+            <button type="button" class="pop-btn primary" onclick="openReportAt(${cluster.lat}, ${cluster.lng}, '${escapeHtml(item.name || cluster.name).replace(/'/g, "\\'")}', 'manual')">${t('pop_add_here')}</button>
             <a class="pop-btn gmaps full" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
           </div>
         </div>
@@ -1305,6 +2013,7 @@
       const prevEntryIdx = preserveOpenPopup ? activeEntryIndex : 0;
 
       currentClusters = buildClusters();
+      updateHeaderUserUI();
       renderFeed();
       if (!map || !markersLayer) return;
 
@@ -1317,13 +2026,15 @@
         const list = ranged.length ? ranged : c.items;
         const latestItem = list[0];
         const tierObj = getTier(latestItem.avgTier);
+        const mogger = getClusterMogger(c);
         const countBadge = list.length > 1 ? `<span class="cluster-count">${list.length}</span>` : '';
+        const crownBadge = mogger ? `<span class="cluster-crown">👑</span>` : '';
 
         const icon = L.divIcon({
           className: '',
-          iconSize: [40, 40],
-          iconAnchor: [20, 20],
-          html: `<div class="cluster-pin" style="background:${tierObj.color}">${tierObj.psl.toFixed(1)}${countBadge}</div>`
+          iconSize: [42, 42],
+          iconAnchor: [21, 21],
+          html: `<div class="cluster-pin ${mogger ? 'has-mogger' : ''}" style="background:${tierObj.color}">${crownBadge}${tierObj.psl.toFixed(1)}${countBadge}</div>`
         });
 
         const marker = L.marker([c.lat, c.lng], { icon }).addTo(markersLayer);
@@ -1333,7 +2044,7 @@
             activeEntryIndex = 0;
           }
           return buildPopupHtml(c, activeEntryIndex);
-        }, { maxWidth: 340, autoClose: true, closeOnClick: false });
+        }, { maxWidth: 355, autoClose: true, closeOnClick: false });
 
         marker.on('popupopen', () => {
           if (openClusterId !== c.id) {
@@ -1358,7 +2069,7 @@
         const targetMarker = clusterMarkerMap.get(prevOpenId);
         if (targetCluster && targetMarker) {
           targetMarker.bindPopup(buildPopupHtml(targetCluster, activeEntryIndex), {
-            maxWidth: 340,
+            maxWidth: 355,
             autoClose: true,
             closeOnClick: false
           });
@@ -1382,31 +2093,343 @@
         popup.setContent(html);
         if (!popup.isOpen()) marker.openPopup();
       } else {
-        marker.bindPopup(html, { maxWidth: 340, autoClose: true, closeOnClick: false }).openPopup();
+        marker.bindPopup(html, { maxWidth: 355, autoClose: true, closeOnClick: false }).openPopup();
       }
     };
 
-    window.upvoteReport = async function(reportId, clusterId, entryIdx, ev) {
+    function requireSignedInUser() {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast(t('toast_auth_required'));
+        openModal('authModal');
+        return null;
+      }
+      return user;
+    }
+
+    window.voteReport = async function(reportId, direction, clusterId, entryIdx, ev) {
       if (ev) ev.stopPropagation();
+      const user = requireSignedInUser();
+      if (!user) return;
+
       const target = reports.find(r => r.id === reportId);
-      if (target) {
-        target.votes = (target.votes || 0) + 1;
-        await persistReportToShared(target);
-        showToast(t('toast_based'));
-        openClusterId = clusterId;
-        activeEntryIndex = entryIdx;
-        renderAll(true);
-        renderFeed();
+      if (!target) return;
+
+      if (!target.voterMap || typeof target.voterMap !== 'object') {
+        target.voterMap = {};
       }
+
+      const voterKey = `u_${user.username.toLowerCase()}`;
+      const prev = target.voterMap[voterKey];
+      let removed = false;
+      if (prev === direction) {
+        delete target.voterMap[voterKey];
+        removed = true;
+      } else {
+        target.voterMap[voterKey] = direction;
+      }
+
+      const stats = getVoteStats(target);
+      target.votes = stats.up;
+      target.downvotes = stats.down;
+
+      await persistRowToShared(target.id, target, target.createdAt);
+      showToast(removed ? t('toast_vote_removed') : t('toast_vote_saved'));
+      openClusterId = clusterId;
+      activeEntryIndex = entryIdx;
+      renderAll(true);
     };
 
-    window.openReportAt = function(lat, lng, presetName) {
-      reportCoords = { lat, lng };
+    window.openReportAt = function(lat, lng, presetName, source = 'manual') {
+      if (!requireSignedInUser()) return;
+      reportCoords = { lat, lng, source };
       document.getElementById('repName').value = presetName || '';
       document.getElementById('repTime').value = getCurrentHHMM();
       updateReportCoordUI();
       openModal('reportModal');
     };
+
+    /* ============================================================
+       BÖLGE MOGGERİ VS SİSTEMİ
+       ============================================================ */
+    let activeVsCluster = null;
+    let vsGpsVerified = false;
+    let vsPhoto1Data = null;
+    let vsPhoto2Data = null;
+
+    function resizeImageToDataUrl(file, maxSide = 320) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function evaluateVsGpsStatus() {
+      const statusBox = document.getElementById('vsGpsStatus');
+      const textEl = document.getElementById('vsGpsText');
+      if (!activeVsCluster) return;
+
+      if (userLocation && userLocation.source === 'gps') {
+        const dist = Math.round(haversineMeters(userLocation.lat, userLocation.lng, activeVsCluster.lat, activeVsCluster.lng));
+        if (dist <= 150) {
+          vsGpsVerified = true;
+          statusBox.style.background = 'rgba(46, 229, 157, 0.14)';
+          statusBox.style.borderColor = 'rgba(46, 229, 157, 0.45)';
+          statusBox.style.color = 'var(--ok)';
+          textEl.textContent = `🛰️ ${t('vs_gps_ok')}: ${dist}m`;
+          return;
+        } else {
+          vsGpsVerified = false;
+          statusBox.style.background = 'rgba(255, 77, 109, 0.14)';
+          statusBox.style.borderColor = 'rgba(255, 77, 109, 0.45)';
+          statusBox.style.color = 'var(--danger)';
+          textEl.textContent = `⚠️ ${t('vs_gps_far')} ${dist}m (Max 150m)`;
+          return;
+        }
+      }
+
+      vsGpsVerified = false;
+      statusBox.style.background = 'rgba(255, 183, 3, 0.14)';
+      statusBox.style.borderColor = 'rgba(255, 183, 3, 0.45)';
+      statusBox.style.color = 'var(--warn)';
+      textEl.textContent = t('vs_gps_need');
+    }
+
+    window.openVsModal = function(clusterId) {
+      const user = requireSignedInUser();
+      if (!user) return;
+
+      const cluster = currentClusters.find(c => c.id === clusterId);
+      if (!cluster) return;
+      activeVsCluster = cluster;
+
+      document.getElementById('vsModalTitle').textContent = `${cluster.name} — VS`;
+      document.getElementById('vsName1').value = user.username;
+      document.getElementById('vsFile1').value = '';
+      document.getElementById('vsFile2').value = '';
+
+      if (user.photoDataUrl) {
+        vsPhoto1Data = user.photoDataUrl;
+        document.getElementById('vsPreview1').innerHTML = `<img src="${user.photoDataUrl}" alt="Me" />`;
+      } else {
+        vsPhoto1Data = null;
+        document.getElementById('vsPreview1').innerHTML = '📷 Fotoğraf seç';
+      }
+
+      document.getElementById('vsCard1').classList.remove('winner');
+      document.getElementById('vsCard2').classList.remove('winner');
+      const resBox = document.getElementById('vsResultBox');
+      resBox.classList.remove('open');
+      resBox.innerHTML = '';
+
+      const existingMogger = getClusterMogger(cluster);
+      if (existingMogger) {
+        document.getElementById('vsRole2Label').textContent = t('vs_current_mogger');
+        document.getElementById('vsName2').value = existingMogger.name;
+        if (existingMogger.photoDataUrl) {
+          vsPhoto2Data = existingMogger.photoDataUrl;
+          document.getElementById('vsPreview2').innerHTML = `<img src="${existingMogger.photoDataUrl}" alt="Mogger" />`;
+        } else {
+          vsPhoto2Data = null;
+          document.getElementById('vsPreview2').innerHTML = '📷 Fotoğraf seç';
+        }
+      } else {
+        vsPhoto2Data = null;
+        document.getElementById('vsRole2Label').textContent = t('vs_opponent');
+        document.getElementById('vsName2').value = '';
+        document.getElementById('vsPreview2').innerHTML = '📷 Fotoğraf seç';
+      }
+
+      evaluateVsGpsStatus();
+      openModal('vsModal');
+    };
+
+    document.getElementById('btnVerifyVsGps').addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserLocation(pos.coords.latitude, pos.coords.longitude, 'gps', Math.round(pos.coords.accuracy));
+          evaluateVsGpsStatus();
+        },
+        () => evaluateVsGpsStatus(),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    });
+
+    document.getElementById('vsFile1').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      vsPhoto1Data = await resizeImageToDataUrl(f);
+      document.getElementById('vsPreview1').innerHTML = `<img src="${vsPhoto1Data}" alt="P1" />`;
+    });
+
+    document.getElementById('vsFile2').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      vsPhoto2Data = await resizeImageToDataUrl(f);
+      document.getElementById('vsPreview2').innerHTML = `<img src="${vsPhoto2Data}" alt="P2" />`;
+    });
+
+    function analyzeImageAesthetics(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const size = 64;
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          const pixels = ctx.getImageData(0, 0, size, size).data;
+
+          let lumSum = 0;
+          let symDiff = 0;
+          let contrastSum = 0;
+          const lums = new Float32Array(size * size);
+
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              const i = (y * size + x) * 4;
+              const l = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+              lums[y * size + x] = l;
+              lumSum += l;
+            }
+          }
+          const avgLum = lumSum / (size * size);
+
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size / 2; x++) {
+              const leftL = lums[y * size + x];
+              const rightL = lums[y * size + (size - 1 - x)];
+              symDiff += Math.abs(leftL - rightL);
+              contrastSum += Math.abs(leftL - avgLum);
+            }
+          }
+
+          const symScore = Math.max(0, 100 - (symDiff / (size * size * 0.5)) * 0.85);
+          const sharpScore = Math.min(100, (contrastSum / (size * size * 0.5)) * 1.45);
+          const lightPenalty = Math.abs(avgLum - 128) * 0.22;
+          const raw = symScore * 0.55 + sharpScore * 0.45 - lightPenalty;
+          const psl = Number(Math.max(4.8, Math.min(7.0, 4.6 + (raw / 100) * 2.4)).toFixed(2));
+          resolve({ psl, sym: Math.round(symScore), sharp: Math.round(sharpScore) });
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    document.getElementById('btnRunAiVs').addEventListener('click', async () => {
+      if (!activeVsCluster) return;
+      if (!vsGpsVerified) {
+        showToast(t('vs_gps_need'));
+        return;
+      }
+
+      const name1 = document.getElementById('vsName1').value.trim();
+      const name2 = document.getElementById('vsName2').value.trim();
+      if (!name1 || !name2 || !vsPhoto1Data || !vsPhoto2Data) {
+        showToast(t('vs_need_photos'));
+        return;
+      }
+
+      const [res1, res2] = await Promise.all([
+        analyzeImageAesthetics(vsPhoto1Data),
+        analyzeImageAesthetics(vsPhoto2Data)
+      ]);
+
+      if (res1.psl === res2.psl) res1.psl = Number((res1.psl + 0.05).toFixed(2));
+
+      const p1Wins = res1.psl > res2.psl;
+      const winnerName = p1Wins ? name1 : name2;
+      const winnerPsl = p1Wins ? res1.psl : res2.psl;
+      const winnerPhoto = p1Wins ? vsPhoto1Data : vsPhoto2Data;
+      const winnerProfile = usersMap[winnerName.toLowerCase()];
+
+      document.getElementById('vsCard1').classList.toggle('winner', p1Wins);
+      document.getElementById('vsCard2').classList.toggle('winner', !p1Wins);
+
+      const prevMogger = getClusterMogger(activeVsCluster);
+      const winsCount = prevMogger && prevMogger.name.toLowerCase() === winnerName.toLowerCase()
+        ? (prevMogger.wins || 1) + 1
+        : 1;
+
+      const crownRecord = {
+        __type: 'mogger_crown',
+        clusterKey: activeVsCluster.clusterKey,
+        venueName: activeVsCluster.name,
+        lat: activeVsCluster.lat,
+        lng: activeVsCluster.lng,
+        name: winnerName,
+        verified: winnerProfile ? winnerProfile.verified : true,
+        psl: winnerPsl,
+        photoDataUrl: winnerPhoto,
+        wins: winsCount,
+        updatedAt: Date.now()
+      };
+
+      areaMoggers[activeVsCluster.clusterKey] = crownRecord;
+      await persistRowToShared('mogger_' + activeVsCluster.clusterKey, crownRecord, crownRecord.updatedAt);
+
+      const resBox = document.getElementById('vsResultBox');
+      resBox.innerHTML = `
+        <div style="font-weight:800;font-size:14px;color:var(--gold);margin-bottom:6px;">
+          👑 ${currentLang === 'tr' ? 'Yeni Bölge Moggeri:' : 'New Area Mogger:'} ${escapeHtml(winnerName)} (PSL ${winnerPsl.toFixed(2)})
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <div>${escapeHtml(name1)}: PSL ${res1.psl.toFixed(2)} • Simetri %${res1.sym} • Hat %${res1.sharp}</div>
+          <div>${escapeHtml(name2)}: PSL ${res2.psl.toFixed(2)} • Simetri %${res2.sym} • Hat %${res2.sharp}</div>
+        </div>
+      `;
+      resBox.classList.add('open');
+
+      openClusterId = activeVsCluster.id;
+      renderAll(true);
+    });
+
+    function renderMoggersLeaderboard() {
+      const el = document.getElementById('moggersContent');
+      const list = Object.values(areaMoggers).sort((a, b) => (b.psl || 0) - (a.psl || 0));
+      if (!list.length) {
+        el.innerHTML = `<div style="padding:18px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${t('moggers_empty')}</div>`;
+        return;
+      }
+      el.innerHTML = list.map((m, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <strong style="font-family:'JetBrains Mono',monospace;color:var(--gold);">#${idx + 1}</strong>
+            ${m.photoDataUrl ? `<img class="mogger-avatar" src="${m.photoDataUrl}" alt="" />` : '<span>👑</span>'}
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13.5px;">
+                ${escapeHtml(m.name)}
+                ${m.verified ? `<span class="verified-pill" style="margin-left:4px;">${t('verified_badge')}</span>` : ''}
+                ${getTrustBadgeHtml(m.name)}
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);">📍 ${escapeHtml(m.venueName)}</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-family:'JetBrains Mono',monospace;">
+            <div style="color:var(--accent-2);font-weight:700;font-size:12px;">PSL ${Number(m.psl || 6).toFixed(2)}</div>
+            <div style="color:var(--gold);font-size:10.5px;">${m.wins || 1}W</div>
+          </div>
+        </div>
+      `).join('');
+    }
 
     function redrawHeatmap() {
       if (!map || !heatCanvas) return;
@@ -1451,10 +2474,10 @@
           <div style="font-weight:800;font-size:14px;margin-bottom:4px;">📍 ${t('user_loc_title')}</div>
           <div style="font-size:12px;color:var(--muted);">${srcLabel}${accuracy ? ` (~${accuracy}m)` : ''}</div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-2);margin:6px 0 10px;">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
-          <button type="button" class="pop-btn primary" style="width:100%;" onclick="openReportAt(${lat}, ${lng}, '')">${t('pop_add_here')}</button>
+          <button type="button" class="pop-btn primary" style="width:100%;" onclick="openReportAt(${lat}, ${lng}, '', '${source}')">${t('pop_add_here')}</button>
         </div>
       `);
-      map.flyTo([lat, lng], source === 'ip' ? 12 : 14, { duration: 1.0 });
+      map.flyTo([lat, lng], source === 'ip' ? 12 : 15, { duration: 1.0 });
     }
 
     function showGeoDiagnostic(reasonKey, rawMsg = '') {
@@ -1586,7 +2609,7 @@
               <div style="padding:12px 14px;">
                 <div style="font-weight:800;font-size:14px;margin-bottom:8px;">📍 ${escapeHtml(chosen.name)}</div>
                 <div class="pop-actions">
-                  <button type="button" class="pop-btn primary full" onclick="openReportAt(${chosen.lat}, ${chosen.lng}, '${escapeHtml(chosen.name).replace(/'/g, "\\'")}')">＋ ${t('search_pop_report')}</button>
+                  <button type="button" class="pop-btn primary full" onclick="openReportAt(${chosen.lat}, ${chosen.lng}, '${escapeHtml(chosen.name).replace(/'/g, "\\'")}', 'manual')">＋ ${t('search_pop_report')}</button>
                   <a class="pop-btn gmaps full" href="${getGoogleMapsUrl(chosen.lat, chosen.lng)}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
                 </div>
               </div>
@@ -1622,7 +2645,18 @@
     }
 
     function updateReportCoordUI() {
-      document.getElementById('reportCoordText').textContent = reportCoords ? `${reportCoords.lat.toFixed(5)}, ${reportCoords.lng.toFixed(5)}` : '—';
+      const coordEl = document.getElementById('reportCoordText');
+      const badgeEl = document.getElementById('reportSourceBadge');
+      if (!reportCoords) {
+        coordEl.textContent = '—';
+        badgeEl.className = 'src-badge manual';
+        badgeEl.textContent = t('src_badge_manual');
+        return;
+      }
+      coordEl.textContent = `${reportCoords.lat.toFixed(5)}, ${reportCoords.lng.toFixed(5)}`;
+      const src = reportCoords.source || 'manual';
+      badgeEl.className = `src-badge ${src}`;
+      badgeEl.textContent = src === 'gps' ? t('src_badge_gps') : src === 'ip' ? t('src_badge_ip') : t('src_badge_manual');
     }
 
     function renderGlossary() {
@@ -1644,16 +2678,27 @@
       body.innerHTML = items.map(r => {
         const tAvg = getTier(r.avgTier);
         const tMax = getTier(r.maxTier);
+        const vStats = getVoteStats(r);
+        const authorProfile = r.authorUsername ? usersMap[r.authorUsername.toLowerCase()] : null;
+        const authorName = authorProfile ? authorProfile.username : (r.authorUsername || 'Anonim');
+        const isVer = authorProfile ? authorProfile.verified : Boolean(r.authorVerified);
+
         return `
           <div class="feed-card" onclick="focusReport('${r.id}')">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
               <strong style="font-size:13.5px;">${escapeHtml(r.name)}</strong>
               <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${tAvg.color};">${tAvg.name} • Apex: ${tMax.name}</span>
             </div>
-            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--accent-2);margin-bottom:6px;">🕒 ${escapeHtml(formatEntryDateTime(r))}</div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+              <span style="font-size:11px;font-weight:700;">@${escapeHtml(authorName)}</span>
+              ${isVer ? `<span class="verified-pill">${t('verified_badge')}</span>` : ''}
+              ${getTrustBadgeHtml(authorName)}
+              ${getSourceBadgeHtml(r.coordSource)}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--accent-2);">🕒 ${escapeHtml(formatEntryDateTime(r))}</span>
+            </div>
             ${r.note ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;">${escapeHtml(r.note)}</div>` : ''}
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span style="font-size:11px;color:var(--muted);">▲ ${r.votes || 0} Based</span>
+              <span style="font-size:11px;color:var(--muted);">▲ ${vStats.up} Based • ▼ ${vStats.down} Cap</span>
               <a class="pop-btn gmaps" style="padding:4px 8px;font-size:11px;" href="${getGoogleMapsUrl(r.lat, r.lng)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🧭 ${t('pop_directions')}</a>
             </div>
           </div>
@@ -1686,6 +2731,8 @@
       document.getElementById('langEN').classList.toggle('active', lang === 'en');
       document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      updateHeaderUserUI();
+      updateReportCoordUI();
       renderGlossary();
       renderAll(true);
     }
@@ -1702,6 +2749,163 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
+    /* Sign Up / Sign In / Profile */
+    let pendingSignUpPhoto = null;
+    let pendingProfilePhoto = null;
+
+    function openProfileModal(user) {
+      pendingProfilePhoto = user.photoDataUrl || null;
+      document.getElementById('profUsernameTitle').textContent = `@${user.username}`;
+      document.getElementById('profAge').value = user.age || 24;
+      document.getElementById('profGender').value = user.gender || 'male';
+      document.getElementById('profPhotoFile').value = '';
+
+      const prevEl = document.getElementById('profAvatarPreview');
+      prevEl.innerHTML = user.photoDataUrl
+        ? `<img src="${user.photoDataUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`
+        : '👤';
+
+      document.getElementById('profBadges').innerHTML =
+        (user.verified ? `<span class="verified-pill">${t('verified_badge')}</span>` : '') +
+        getTrustBadgeHtml(user.username);
+
+      const rep = getUserReputation(user.username);
+      document.getElementById('profSubMeta').textContent = `${user.age || '—'} • ${formatGenderShort(user.gender)}`;
+      document.getElementById('profVoteStats').textContent = `▲ ${rep.up} Based  •  ▼ ${rep.down} Cap`;
+      openModal('profileModal');
+    }
+
+    document.getElementById('btnAccountMenu').addEventListener('click', () => {
+      const user = getCurrentUser();
+      if (user) openProfileModal(user);
+      else openModal('authModal');
+    });
+
+    document.getElementById('closeAuth').addEventListener('click', () => closeModal('authModal'));
+    document.getElementById('closeProfile').addEventListener('click', () => closeModal('profileModal'));
+
+    document.getElementById('tabSignIn').addEventListener('click', () => {
+      document.getElementById('tabSignIn').classList.add('active');
+      document.getElementById('tabSignUp').classList.remove('active');
+      document.getElementById('signInForm').style.display = 'block';
+      document.getElementById('signUpForm').style.display = 'none';
+    });
+
+    document.getElementById('tabSignUp').addEventListener('click', () => {
+      document.getElementById('tabSignUp').classList.add('active');
+      document.getElementById('tabSignIn').classList.remove('active');
+      document.getElementById('signUpForm').style.display = 'block';
+      document.getElementById('signInForm').style.display = 'none';
+    });
+
+    document.getElementById('upPhotoFile').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      pendingSignUpPhoto = await resizeImageToDataUrl(f, 240);
+      document.getElementById('signUpAvatarPreview').innerHTML =
+        `<img src="${pendingSignUpPhoto}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+    });
+
+    document.getElementById('profPhotoFile').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      pendingProfilePhoto = await resizeImageToDataUrl(f, 240);
+      document.getElementById('profAvatarPreview').innerHTML =
+        `<img src="${pendingProfilePhoto}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+    });
+
+    document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawUsername = document.getElementById('upUsername').value.trim().replace(/^@+/, '');
+      const key = rawUsername.toLowerCase();
+      const password = document.getElementById('upPassword').value;
+      const age = Number(document.getElementById('upAge').value);
+      const gender = document.getElementById('upGender').value;
+
+      if (usersMap[key]) {
+        showToast(t('toast_user_exists'));
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const userObj = {
+        __type: 'user_profile',
+        username: rawUsername,
+        passwordHash,
+        age,
+        gender,
+        photoDataUrl: pendingSignUpPhoto || null,
+        verified: Boolean(pendingSignUpPhoto),
+        createdAt: Date.now()
+      };
+
+      usersMap[key] = userObj;
+      currentUsername = rawUsername;
+      pendingSignUpPhoto = null;
+      await persistRowToShared('user_' + key, userObj, userObj.createdAt, true);
+
+      document.getElementById('signUpForm').reset();
+      document.getElementById('signUpAvatarPreview').innerHTML = '📷';
+      closeModal('authModal');
+      updateHeaderUserUI();
+      renderAll(true);
+      showToast(t('toast_signup_ok'));
+    });
+
+    document.getElementById('signInForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawUsername = document.getElementById('inUsername').value.trim().replace(/^@+/, '');
+      const key = rawUsername.toLowerCase();
+      const password = document.getElementById('inPassword').value;
+      const passwordHash = await hashPassword(password);
+
+      const user = usersMap[key];
+      if (!user || user.passwordHash !== passwordHash) {
+        showToast(t('toast_invalid_login'));
+        return;
+      }
+
+      currentUsername = user.username;
+      saveLocalState();
+      document.getElementById('signInForm').reset();
+      closeModal('authModal');
+      updateHeaderUserUI();
+      renderAll(true);
+      showToast(`${t('toast_signin_ok')} @${user.username}`);
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+
+      user.age = Number(document.getElementById('profAge').value);
+      user.gender = document.getElementById('profGender').value;
+      if (pendingProfilePhoto) {
+        user.photoDataUrl = pendingProfilePhoto;
+        user.verified = true;
+      }
+
+      const key = user.username.toLowerCase();
+      usersMap[key] = user;
+      await persistRowToShared('user_' + key, user, user.createdAt || Date.now(), true);
+
+      closeModal('profileModal');
+      updateHeaderUserUI();
+      renderAll(true);
+      showToast(t('toast_profile_saved'));
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      currentUsername = null;
+      saveLocalState();
+      closeModal('profileModal');
+      updateHeaderUserUI();
+      renderAll(true);
+      showToast(t('toast_logged_out'));
+    });
+
+    /* Genel Kontroller */
     document.getElementById('langTR').addEventListener('click', () => applyLanguage('tr'));
     document.getElementById('langEN').addEventListener('click', () => applyLanguage('en'));
 
@@ -1733,21 +2937,29 @@
       });
     });
 
+    document.getElementById('btnMoggers').addEventListener('click', () => {
+      renderMoggersLeaderboard();
+      openModal('moggersModal');
+    });
+    document.getElementById('closeMoggers').addEventListener('click', () => closeModal('moggersModal'));
+
     document.getElementById('btnFeed').addEventListener('click', () => document.getElementById('feedDrawer').classList.toggle('open'));
     document.getElementById('closeFeed').addEventListener('click', () => document.getElementById('feedDrawer').classList.remove('open'));
     document.getElementById('btnGlossary').addEventListener('click', () => openModal('glossaryModal'));
     document.getElementById('closeGlossary').addEventListener('click', () => closeModal('glossaryModal'));
 
     document.getElementById('btnOpenReport').addEventListener('click', () => {
-      if (userLocation) reportCoords = { lat: userLocation.lat, lng: userLocation.lng };
-      else if (map) { const c = map.getCenter(); reportCoords = { lat: c.lat, lng: c.lng }; }
-      else reportCoords = { lat: 41.035, lng: 29.02 };
+      if (!requireSignedInUser()) return;
+      if (userLocation) reportCoords = { lat: userLocation.lat, lng: userLocation.lng, source: userLocation.source };
+      else if (map) { const c = map.getCenter(); reportCoords = { lat: c.lat, lng: c.lng, source: 'manual' }; }
+      else reportCoords = { lat: 41.035, lng: 29.02, source: 'manual' };
       document.getElementById('repTime').value = getCurrentHHMM();
       updateReportCoordUI();
       openModal('reportModal');
     });
 
     document.getElementById('closeReport').addEventListener('click', () => closeModal('reportModal'));
+    document.getElementById('closeVs').addEventListener('click', () => closeModal('vsModal'));
     document.getElementById('closeIntro').addEventListener('click', () => closeModal('introModal'));
     document.getElementById('introBtnGps').addEventListener('click', () => requestBrowserLocation(true));
     document.getElementById('introBtnIp').addEventListener('click', () => fetchIpLocation(false));
@@ -1759,15 +2971,36 @@
     document.getElementById('geoBannerClose').addEventListener('click', () => document.getElementById('geoBanner').classList.remove('open'));
 
     document.getElementById('btnUseMyLoc').addEventListener('click', () => {
-      if (userLocation) { reportCoords = { lat: userLocation.lat, lng: userLocation.lng }; updateReportCoordUI(); }
-      else requestBrowserLocation(true);
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setUserLocation(pos.coords.latitude, pos.coords.longitude, 'gps', Math.round(pos.coords.accuracy));
+            reportCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, source: 'gps' };
+            updateReportCoordUI();
+            showToast(t('toast_gps_ok'));
+          },
+          () => {
+            if (userLocation) {
+              reportCoords = { lat: userLocation.lat, lng: userLocation.lng, source: userLocation.source };
+              updateReportCoordUI();
+            }
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      }
     });
 
-    document.getElementById('btnPickReportLoc').addEventListener('click', () => { closeModal('reportModal'); enterPickMode('report'); });
+    document.getElementById('btnPickReportLoc').addEventListener('click', () => {
+      closeModal('reportModal');
+      enterPickMode('report');
+    });
 
     document.getElementById('reportForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const user = requireSignedInUser();
+      if (!user) return;
       if (!reportCoords) { showToast(t('toast_need_coords')); return; }
+
       const name = document.getElementById('repName').value.trim();
       const observedTime = document.getElementById('repTime').value || getCurrentHHMM();
       const minTier = Number(document.getElementById('repMin').value);
@@ -1780,18 +3013,26 @@
         name,
         lat: reportCoords.lat,
         lng: reportCoords.lng,
+        coordSource: reportCoords.source || 'manual',
         observedTime,
         minTier: Math.min(minTier, avgTier, maxTier),
         avgTier,
         maxTier: Math.max(minTier, avgTier, maxTier),
         tags: Array.from(selectedTags),
         note,
-        votes: 1,
+        authorUsername: user.username,
+        authorVerified: user.verified,
+        authorPhoto: user.photoDataUrl || null,
+        authorAge: user.age,
+        authorGender: user.gender,
+        voterMap: {},
+        votes: 0,
+        downvotes: 0,
         createdAt: Date.now()
       };
 
       reports.push(newReport);
-      const synced = await persistReportToShared(newReport);
+      const synced = await persistRowToShared(newReport.id, newReport, newReport.createdAt);
 
       const matchedCluster = buildClusters().find(c => c.items.some(i => i.id === newReport.id));
       if (matchedCluster) {
