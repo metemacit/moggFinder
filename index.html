@@ -440,6 +440,10 @@
       border-color: var(--gold);
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
     }
+    .cluster-pin.has-challenge {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.55);
+    }
     .cluster-count {
       position: absolute;
       top: -6px;
@@ -519,6 +523,10 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 11.5px;
+    }
+    .mogger-banner.waiting {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: rgba(0, 229, 255, 0.45);
     }
     .mogger-banner-left {
       display: flex;
@@ -636,13 +644,19 @@
       color: var(--danger);
     }
     .pop-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pop-btn.challenge-btn {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: rgba(0, 229, 255, 0.5);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
     .pop-btn.vs-btn {
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(249, 115, 22, 0.22));
       border-color: rgba(250, 204, 21, 0.55);
       color: var(--gold);
       font-weight: 700;
     }
-    .pop-btn.gmaps { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.35); color: var(--accent-2); }
+    .pop-btn.gmaps { background: rgba(255,255,255,0.05); border-color: var(--border); color: #dce4f5; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(4, 6, 10, 0.8); backdrop-filter: blur(8px);
@@ -726,8 +740,19 @@
     }
 
     .vs-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .vs-arena.single-col { grid-template-columns: 1fr; max-width: 280px; margin-left: auto; margin-right: auto; }
     .vs-fighter { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; }
     .vs-fighter.winner { border-color: var(--gold); box-shadow: 0 0 20px rgba(250, 204, 21, 0.25); }
+    .vs-locked-name {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 12.5px;
+      color: #fff;
+    }
     .vs-preview {
       width: 100%; height: 150px; border-radius: 10px; background: #0b0e14;
       border: 1px dashed rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center;
@@ -855,7 +880,7 @@
         <button class="close-x" id="closeIntro">×</button>
       </div>
       <p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px;" data-i18n="intro_desc">
-        Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı VS ile Bölge Moggeri unvanını al!
+        Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı Challenge / VS ile Bölge Moggeri unvanını al!
       </p>
 
       <div id="introGeoDiag" style="display:none;font-size:12px;line-height:1.45;background:rgba(255,183,3,0.12);border:1px solid rgba(255,183,3,0.45);border-radius:10px;padding:10px 12px;margin-bottom:14px;color:#ffe5a3;"></div>
@@ -1057,11 +1082,11 @@
     </div>
   </div>
 
-  <!-- Bölge Moggeri VS Modalı -->
+  <!-- Challenge & VS Modalı -->
   <div class="modal-backdrop" id="vsModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-header">
-        <div class="modal-title">⚔️ <span id="vsModalTitle">Bölge Moggeri VS</span></div>
+        <div class="modal-title">⚔️ <span id="vsModalTitle">Bölge Challenge / VS</span></div>
         <button class="close-x" id="closeVs">×</button>
       </div>
 
@@ -1070,26 +1095,26 @@
         <button type="button" class="btn btn-cyan" style="padding:4px 8px;font-size:11px;" id="btnVerifyVsGps">🎯 GPS Doğrula</button>
       </div>
 
-      <div class="vs-arena">
+      <div class="vs-arena" id="vsArena">
         <div class="vs-fighter" id="vsCard1">
-          <div style="font-size:11px;color:var(--accent-2);font-weight:700;" data-i18n="vs_challenger">MEYDAN OKUYAN (SEN)</div>
-          <input id="vsName1" class="form-control" style="margin-top:6px;padding:6px 8px;font-size:12px;" data-i18n-placeholder="vs_ph_name" placeholder="Kullanıcı adın..." />
+          <div style="font-size:11px;color:var(--accent-2);font-weight:700;" id="vsRole1Label">SEN (HESABIN)</div>
+          <div class="vs-locked-name" id="vsLockedName1">@user</div>
           <div class="vs-preview" id="vsPreview1">📷 Fotoğraf seç</div>
           <input id="vsFile1" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
         </div>
 
         <div class="vs-fighter" id="vsCard2">
-          <div style="font-size:11px;color:var(--gold);font-weight:700;" id="vsRole2Label">RAKİP / MEVCUT MOGGER</div>
-          <input id="vsName2" class="form-control" style="margin-top:6px;padding:6px 8px;font-size:12px;" data-i18n-placeholder="vs_ph_opp" placeholder="Rakip adı..." />
-          <div class="vs-preview" id="vsPreview2">📷 Fotoğraf seç</div>
-          <input id="vsFile2" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);" />
+          <div style="font-size:11px;color:var(--gold);font-weight:700;" id="vsRole2Label">RAKİP / BÖLGE MOGGERİ</div>
+          <div class="vs-locked-name" id="vsLockedName2">—</div>
+          <div class="vs-preview" id="vsPreview2">📷 Fotoğraf</div>
+          <input id="vsFile2" type="file" accept="image/*" style="width:100%;font-size:11px;color:var(--muted);display:none;" />
         </div>
       </div>
 
       <div class="vs-result-box" id="vsResultBox"></div>
 
-      <button type="button" class="btn btn-gold" style="width:100%;justify-content:center;padding:11px;" id="btnRunAiVs">
-        🤖 <span data-i18n="vs_run_ai">AI Analizini Başlat & Bölge Moggerini Seç</span>
+      <button type="button" class="btn btn-gold" style="width:100%;justify-content:center;padding:11px;" id="btnRunVsAction">
+        🏳️ <span id="btnRunVsActionText">Challenge Başlat (Rakip Bekleniyor)</span>
       </button>
     </div>
   </div>
@@ -1184,7 +1209,7 @@
         btn_gps: 'GPS Konumum',
         btn_ip: 'IP Konum',
         btn_pick_loc: 'Haritadan Seç',
-        intro_desc: 'Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı VS ile Bölge Moggeri unvanını al!',
+        intro_desc: 'Hesabını oluştur, profil fotoğrafını yükleyip Verified ol; bölgelerdeki tier bildirimlerini incele ve konum kanıtlı Challenge / VS ile Bölge Moggeri unvanını al!',
         intro_btn_gps: 'Tarayıcı Konum İzni Ver (GPS)',
         intro_btn_ip: 'IP Tabanlı Yaklaşık Konum Kullan',
         intro_btn_manual: 'Haritada Manuel Gez (İstanbul)',
@@ -1230,7 +1255,7 @@
         btn_submit_report: 'Bildirimi Haritaya Ekle',
         glossary_title: 'Mogging & Tier Sözlüğü',
         moggers_title: 'Bölge Moggerleri (Muhtarlar)',
-        moggers_empty: 'Henüz hiçbir bölgede VS yapılmadı. Bir mekana tıklayıp "VS At" ile ilk Bölge Moggeri olabilirsin!',
+        moggers_empty: 'Henüz hiçbir bölgede VS sonuçlanmadı. Bir mekana tıklayıp Challenge başlatabilirsin!',
         feed_title: 'Canlı Saha Akışı',
         feed_empty: 'Henüz saha bildirimi yok. Sağ üstteki "Bölge Bildir" ile ilk kaydı ekleyebilirsin.',
         pop_min: 'En Düşük',
@@ -1239,23 +1264,28 @@
         pop_based: 'Based',
         pop_cap: 'Cap',
         pop_add_here: '+ Yeni Kayıt',
-        pop_vs: '⚔️ VS At',
+        pop_challenge: '🏳️ Challenge',
+        pop_accept_challenge: '⚔️ Challenge\'a Yanıt Ver',
+        pop_challenge_mogger: '👑 Mogger\'ı Challenge\'la',
         pop_directions: 'Yol Tarifi',
         mogger_crown: 'Bölge Moggeri',
+        mogger_waiting: 'Rakip Bekleniyor',
         mogger_none: 'Henüz Bölge Moggeri yok',
         src_badge_gps: '🛰️ GPS Doğrulanmış',
         src_badge_ip: '🌐 IP Konum',
         src_badge_manual: '✍️ Manuel Giriş',
-        vs_challenger: 'MEYDAN OKUYAN (SEN)',
-        vs_opponent: 'RAKİP',
-        vs_current_mogger: 'MEVCUT BÖLGE MOGGERİ',
-        vs_ph_name: 'Kullanıcı adın...',
-        vs_ph_opp: 'Rakip adı...',
-        vs_run_ai: 'AI Analizini Başlat & Bölge Moggerini Seç',
+        vs_challenger_open: 'CHALLENGE AÇAN (SEN)',
+        vs_challenger_you: 'MEYDAN OKUYAN (SEN)',
+        vs_waiting_opp: 'RAKİP BEKLENİYOR',
+        vs_current_mogger: 'BÖLGE MOGGERİ',
+        vs_create_challenge: 'Challenge Başlat (Rakip Bekleniyor)',
+        vs_run_ai: 'VS At & AI Analizini Başlat',
         vs_gps_ok: 'Konum doğrulandı: Bölgeye uzaklığın',
-        vs_gps_far: 'VS için bölgede olmalısın! Uzaklığın',
-        vs_gps_need: 'VS başlatmak için önce "GPS Doğrula" butonuna basıp bölgede olduğunu kanıtla.',
-        vs_need_photos: 'Lütfen her iki taraf için de fotoğraf yükleyin ve isim girin.',
+        vs_gps_far: 'Bu işlem için bölgede olmalısın! Uzaklığın',
+        vs_gps_need: 'Önce "GPS Doğrula" butonuna basıp bölgede olduğunu kanıtla.',
+        vs_need_photo: 'Lütfen kendi fotoğrafını yükle.',
+        vs_same_user: 'Kendi açık Challenge\'ına kendin yanıt veremezsin; başka bir kullanıcı hesabı gerekli.',
+        vs_challenge_posted: 'Challenge açıldı! Başka bir kullanıcı yanıt verdiğinde VS yapılacak.',
         risk_low: 'Düşük Mog Riski',
         risk_mid: 'Orta Mog Riski',
         risk_high: 'Yüksek Mog Riski',
@@ -1310,7 +1340,7 @@
         btn_gps: 'GPS Locate',
         btn_ip: 'IP Locate',
         btn_pick_loc: 'Pick on Map',
-        intro_desc: 'Create an account, upload your profile photo to become Verified, explore area tier reports, and battle in location-verified AI VS to become the Area Mogger!',
+        intro_desc: 'Create an account, upload your profile photo to become Verified, explore area tier reports, and battle in location-verified Challenge / VS to become the Area Mogger!',
         intro_btn_gps: 'Allow Browser Location (GPS)',
         intro_btn_ip: 'Use Approximate IP Location',
         intro_btn_manual: 'Browse Map Manually (Istanbul)',
@@ -1356,7 +1386,7 @@
         btn_submit_report: 'Add Report to Map',
         glossary_title: 'Mogging & Tier Glossary',
         moggers_title: 'Area Moggers (Local Kings)',
-        moggers_empty: 'No VS battles yet. Click any venue and press "VS Battle" to claim the crown!',
+        moggers_empty: 'No VS battles finished yet. Open a venue and post a Challenge!',
         feed_title: 'Live Field Feed',
         feed_empty: 'No field reports yet. Click "Report Area" to add the first entry.',
         pop_min: 'Lowest',
@@ -1365,23 +1395,28 @@
         pop_based: 'Based',
         pop_cap: 'Cap',
         pop_add_here: '+ New Entry',
-        pop_vs: '⚔️ VS Battle',
+        pop_challenge: '🏳️ Challenge',
+        pop_accept_challenge: '⚔️ Answer Challenge',
+        pop_challenge_mogger: '👑 Challenge Mogger',
         pop_directions: 'Directions',
         mogger_crown: 'Area Mogger',
+        mogger_waiting: 'Opponent Pending',
         mogger_none: 'No Area Mogger yet',
         src_badge_gps: '🛰️ GPS Verified',
         src_badge_ip: '🌐 IP Approx',
         src_badge_manual: '✍️ Manual Input',
-        vs_challenger: 'CHALLENGER (YOU)',
-        vs_opponent: 'OPPONENT',
-        vs_current_mogger: 'CURRENT AREA MOGGER',
-        vs_ph_name: 'Your username...',
-        vs_ph_opp: 'Opponent name...',
-        vs_run_ai: 'Run AI Analysis & Crown Area Mogger',
+        vs_challenger_open: 'CHALLENGER (YOU)',
+        vs_challenger_you: 'CHALLENGER (YOU)',
+        vs_waiting_opp: 'WAITING FOR OPPONENT',
+        vs_current_mogger: 'AREA MOGGER',
+        vs_create_challenge: 'Post Challenge (Waiting for Opponent)',
+        vs_run_ai: 'Start VS & Run AI Analysis',
         vs_gps_ok: 'Location verified: Distance to venue',
-        vs_gps_far: 'You must be at the venue for VS! Distance:',
-        vs_gps_need: 'Click "Verify GPS" to prove you are physically at this venue.',
-        vs_need_photos: 'Please upload photos and enter names for both sides.',
+        vs_gps_far: 'You must be physically at the venue! Distance:',
+        vs_gps_need: 'Click "Verify GPS" to prove you are at this venue.',
+        vs_need_photo: 'Please upload your photo.',
+        vs_same_user: 'You cannot answer your own open Challenge; another user account is required.',
+        vs_challenge_posted: 'Challenge posted! Another user can now answer to trigger VS.',
         risk_low: 'Low Mog Risk',
         risk_mid: 'Moderate Mog Risk',
         risk_high: 'High Mog Risk',
@@ -1429,11 +1464,11 @@
     ];
 
     const TAGS = ['Heightmog', 'Framemog', 'Bonemog', 'Jawmog', 'Hairmog', 'Eye Area', 'Status/Style', 'Gym/Physique'];
-    const STORAGE_KEY = 'moggfinder_reports_v9';
-    const MOGGER_STORAGE_KEY = 'moggfinder_moggers_v9';
-    const USERS_STORAGE_KEY = 'moggfinder_users_v9';
-    const SESSION_KEY = 'moggfinder_session_v9';
-    const LANG_KEY = 'moggfinder_lang_v9';
+    const STORAGE_KEY = 'moggfinder_reports_v10';
+    const MOGGER_STORAGE_KEY = 'moggfinder_moggers_v10';
+    const USERS_STORAGE_KEY = 'moggfinder_users_v10';
+    const SESSION_KEY = 'moggfinder_session_v10';
+    const LANG_KEY = 'moggfinder_lang_v10';
 
     let currentLang = localStorage.getItem(LANG_KEY) || 'tr';
     let globalTimeRange = 'all';
@@ -1506,6 +1541,10 @@
     }
 
     let reports = loadJson(STORAGE_KEY, []);
+    /* areaMoggers[clusterKey]:
+       - status: 'crowned' -> { status: 'crowned', name, verified, psl, photoDataUrl, wins, venueName, lat, lng, updatedAt }
+       - status: 'pending_challenge' -> { status: 'pending_challenge', challengerUsername, challengerVerified, challengerPhoto, venueName, lat, lng, createdAt }
+    */
     let areaMoggers = loadJson(MOGGER_STORAGE_KEY, {});
     let usersMap = loadJson(USERS_STORAGE_KEY, {});
     let currentUsername = localStorage.getItem(SESSION_KEY) || null;
@@ -1538,7 +1577,6 @@
       return '—';
     }
 
-    /* Kullanıcı Bildirimleri Üzerinden Güvenilir / Güvenilmez Hesabı */
     function getUserReputation(username) {
       if (!username) return { status: null, up: 0, down: 0, total: 0, capRatio: 0 };
       const uLower = username.toLowerCase();
@@ -1862,13 +1900,26 @@
       return clusters;
     }
 
-    function getClusterMogger(cluster) {
+    function getClusterMoggerRecord(cluster) {
       if (areaMoggers[cluster.clusterKey]) return areaMoggers[cluster.clusterKey];
       for (const m of Object.values(areaMoggers)) {
         if (m && typeof m.lat === 'number' && haversineMeters(cluster.lat, cluster.lng, m.lat, m.lng) <= 60) {
           return m;
         }
       }
+      return null;
+    }
+
+    function getCrownedMogger(cluster) {
+      const rec = getClusterMoggerRecord(cluster);
+      if (!rec) return null;
+      if (rec.status === 'pending_challenge') return null;
+      return rec;
+    }
+
+    function getPendingChallenge(cluster) {
+      const rec = getClusterMoggerRecord(cluster);
+      if (rec && rec.status === 'pending_challenge') return rec;
       return null;
     }
 
@@ -1894,7 +1945,9 @@
       const gmapsUrl = getGoogleMapsUrl(cluster.lat, cluster.lng);
       const dateTimeLabel = formatEntryDateTime(item);
       const voteInfo = getVoteStats(item);
-      const mogger = getClusterMogger(cluster);
+
+      const mogger = getCrownedMogger(cluster);
+      const pendingChallenge = getPendingChallenge(cluster);
 
       const authorProfile = item.authorUsername ? usersMap[item.authorUsername.toLowerCase()] : null;
       const authorName = authorProfile ? authorProfile.username : (item.authorUsername || 'Anonim');
@@ -1920,16 +1973,19 @@
         </div>
       `;
 
-      const moggerTrustHtml = mogger ? getTrustBadgeHtml(mogger.name) : '';
-      const moggerHtml = mogger
-        ? `
+      let moggerBannerHtml = '';
+      let arenaBtnHtml = '';
+
+      if (mogger) {
+        const moggerTrustHtml = getTrustBadgeHtml(mogger.name);
+        moggerBannerHtml = `
           <div class="mogger-banner">
             <div class="mogger-banner-left">
               ${mogger.photoDataUrl ? `<img class="mogger-avatar" src="${mogger.photoDataUrl}" alt="Mogger" />` : '<span>👑</span>'}
               <div style="min-width:0;">
                 <div style="font-size:10px;color:var(--gold);font-weight:700;">👑 ${t('mogger_crown')}</div>
                 <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  ${escapeHtml(mogger.name)}
+                  @${escapeHtml(mogger.name)}
                   ${mogger.verified ? `<span class="verified-pill" style="margin-left:3px;">✓</span>` : ''}
                   ${moggerTrustHtml}
                   <span style="color:var(--accent-2);font-family:'JetBrains Mono',monospace;">(PSL ${Number(mogger.psl || 6.0).toFixed(1)})</span>
@@ -1938,12 +1994,29 @@
             </div>
             <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);">${mogger.wins || 1}W</span>
           </div>
-        `
-        : `
+        `;
+        arenaBtnHtml = `<button type="button" class="pop-btn vs-btn" onclick="openVsModal('${cluster.id}')">${t('pop_challenge_mogger')}</button>`;
+      } else if (pendingChallenge) {
+        moggerBannerHtml = `
+          <div class="mogger-banner waiting">
+            <div class="mogger-banner-left">
+              ${pendingChallenge.challengerPhoto ? `<img class="mogger-avatar" src="${pendingChallenge.challengerPhoto}" alt="" style="border-color:var(--accent-2);" />` : '<span>🏳️</span>'}
+              <div style="min-width:0;">
+                <div style="font-size:10px;color:var(--accent-2);font-weight:700;">⏳ ${t('mogger_waiting')}</div>
+                <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${escapeHtml(pendingChallenge.challengerUsername)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+        arenaBtnHtml = `<button type="button" class="pop-btn vs-btn" onclick="openVsModal('${cluster.id}')">${t('pop_accept_challenge')}</button>`;
+      } else {
+        moggerBannerHtml = `
           <div class="mogger-banner" style="opacity:0.85;">
             <span style="font-size:11px;color:var(--muted);">👑 ${t('mogger_none')}</span>
           </div>
         `;
+        arenaBtnHtml = `<button type="button" class="pop-btn challenge-btn" onclick="openVsModal('${cluster.id}')">${t('pop_challenge')}</button>`;
+      }
 
       let tabsHtml = '';
       if (list.length > 1) {
@@ -1973,7 +2046,7 @@
             <span class="time-pill">🕒 ${escapeHtml(dateTimeLabel)}</span>
             <span class="risk-pill" style="background:${risk.bg};color:${risk.color}">${risk.label}</span>
           </div>
-          ${moggerHtml}
+          ${moggerBannerHtml}
         </div>
         ${tabsHtml}
         <div class="pop-body">
@@ -2000,7 +2073,7 @@
           <div class="pop-actions">
             <button type="button" class="pop-btn ${voteInfo.myVote === 'up' ? 'voted-up' : ''}" onclick="voteReport('${item.id}', 'up', '${cluster.id}', ${safeIdx}, event)">▲ ${t('pop_based')} (${voteInfo.up})</button>
             <button type="button" class="pop-btn ${voteInfo.myVote === 'down' ? 'voted-down' : ''}" onclick="voteReport('${item.id}', 'down', '${cluster.id}', ${safeIdx}, event)">▼ ${t('pop_cap')} (${voteInfo.down})</button>
-            <button type="button" class="pop-btn vs-btn" onclick="openVsModal('${cluster.id}')">${t('pop_vs')}</button>
+            ${arenaBtnHtml}
             <button type="button" class="pop-btn primary" onclick="openReportAt(${cluster.lat}, ${cluster.lng}, '${escapeHtml(item.name || cluster.name).replace(/'/g, "\\'")}', 'manual')">${t('pop_add_here')}</button>
             <a class="pop-btn gmaps full" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">🧭 ${t('pop_directions')}</a>
           </div>
@@ -2026,15 +2099,17 @@
         const list = ranged.length ? ranged : c.items;
         const latestItem = list[0];
         const tierObj = getTier(latestItem.avgTier);
-        const mogger = getClusterMogger(c);
+        const mogger = getCrownedMogger(c);
+        const pending = getPendingChallenge(c);
         const countBadge = list.length > 1 ? `<span class="cluster-count">${list.length}</span>` : '';
-        const crownBadge = mogger ? `<span class="cluster-crown">👑</span>` : '';
+        const crownBadge = mogger ? `<span class="cluster-crown">👑</span>` : (pending ? `<span class="cluster-crown">🏳️</span>` : '');
+        const pinCls = mogger ? 'has-mogger' : (pending ? 'has-challenge' : '');
 
         const icon = L.divIcon({
           className: '',
           iconSize: [42, 42],
           iconAnchor: [21, 21],
-          html: `<div class="cluster-pin ${mogger ? 'has-mogger' : ''}" style="background:${tierObj.color}">${crownBadge}${tierObj.psl.toFixed(1)}${countBadge}</div>`
+          html: `<div class="cluster-pin ${pinCls}" style="background:${tierObj.color}">${crownBadge}${tierObj.psl.toFixed(1)}${countBadge}</div>`
         });
 
         const marker = L.marker([c.lat, c.lng], { icon }).addTo(markersLayer);
@@ -2150,12 +2225,17 @@
     };
 
     /* ============================================================
-       BÖLGE MOGGERİ VS SİSTEMİ
+       CHALLENGE & VS SİSTEMİ (ELLE İSİM GİRİŞİ YOK)
+       Modlar:
+       - 'post_challenge': Bölgede Mogger ve açık Challenge yok -> kullanıcı Challenge açar (Rakip Bekleniyor)
+       - 'answer_challenge': Bölgede açık Challenge var -> başka kullanıcı yanıt verip VS atar
+       - 'challenge_mogger': Bölgede Mogger var -> başka kullanıcı Mogger'ı challenge'layıp VS atar
        ============================================================ */
     let activeVsCluster = null;
+    let activeVsMode = 'post_challenge';
     let vsGpsVerified = false;
-    let vsPhoto1Data = null;
-    let vsPhoto2Data = null;
+    let vsMyPhotoData = null;
+    let vsOppData = null; // { username, photoDataUrl, verified }
 
     function resizeImageToDataUrl(file, maxSide = 320) {
       return new Promise((resolve, reject) => {
@@ -2220,16 +2300,18 @@
       if (!cluster) return;
       activeVsCluster = cluster;
 
-      document.getElementById('vsModalTitle').textContent = `${cluster.name} — VS`;
-      document.getElementById('vsName1').value = user.username;
+      const mogger = getCrownedMogger(cluster);
+      const pending = getPendingChallenge(cluster);
+
+      document.getElementById('vsModalTitle').textContent = `${cluster.name}`;
+      document.getElementById('vsLockedName1').textContent = `@${user.username}`;
       document.getElementById('vsFile1').value = '';
-      document.getElementById('vsFile2').value = '';
 
       if (user.photoDataUrl) {
-        vsPhoto1Data = user.photoDataUrl;
+        vsMyPhotoData = user.photoDataUrl;
         document.getElementById('vsPreview1').innerHTML = `<img src="${user.photoDataUrl}" alt="Me" />`;
       } else {
-        vsPhoto1Data = null;
+        vsMyPhotoData = null;
         document.getElementById('vsPreview1').innerHTML = '📷 Fotoğraf seç';
       }
 
@@ -2239,22 +2321,45 @@
       resBox.classList.remove('open');
       resBox.innerHTML = '';
 
-      const existingMogger = getClusterMogger(cluster);
-      if (existingMogger) {
+      const arenaEl = document.getElementById('vsArena');
+      const card2El = document.getElementById('vsCard2');
+      const actionBtnText = document.getElementById('btnRunVsActionText');
+
+      if (mogger) {
+        activeVsMode = 'challenge_mogger';
+        arenaEl.classList.remove('single-col');
+        card2El.style.display = 'block';
+        document.getElementById('vsRole1Label').textContent = t('vs_challenger_you');
         document.getElementById('vsRole2Label').textContent = t('vs_current_mogger');
-        document.getElementById('vsName2').value = existingMogger.name;
-        if (existingMogger.photoDataUrl) {
-          vsPhoto2Data = existingMogger.photoDataUrl;
-          document.getElementById('vsPreview2').innerHTML = `<img src="${existingMogger.photoDataUrl}" alt="Mogger" />`;
-        } else {
-          vsPhoto2Data = null;
-          document.getElementById('vsPreview2').innerHTML = '📷 Fotoğraf seç';
-        }
+        document.getElementById('vsLockedName2').textContent = `@${mogger.name}`;
+        vsOppData = { username: mogger.name, photoDataUrl: mogger.photoDataUrl || null, verified: Boolean(mogger.verified) };
+        document.getElementById('vsPreview2').innerHTML = mogger.photoDataUrl
+          ? `<img src="${mogger.photoDataUrl}" alt="Mogger" />`
+          : '👑 Mogger';
+        actionBtnText.textContent = t('vs_run_ai');
+      } else if (pending) {
+        activeVsMode = 'answer_challenge';
+        arenaEl.classList.remove('single-col');
+        card2El.style.display = 'block';
+        document.getElementById('vsRole1Label').textContent = t('vs_challenger_you');
+        document.getElementById('vsRole2Label').textContent = 'CHALLENGE AÇAN';
+        document.getElementById('vsLockedName2').textContent = `@${pending.challengerUsername}`;
+        vsOppData = {
+          username: pending.challengerUsername,
+          photoDataUrl: pending.challengerPhoto || null,
+          verified: Boolean(pending.challengerVerified)
+        };
+        document.getElementById('vsPreview2').innerHTML = pending.challengerPhoto
+          ? `<img src="${pending.challengerPhoto}" alt="Challenger" />`
+          : '🏳️';
+        actionBtnText.textContent = t('vs_run_ai');
       } else {
-        vsPhoto2Data = null;
-        document.getElementById('vsRole2Label').textContent = t('vs_opponent');
-        document.getElementById('vsName2').value = '';
-        document.getElementById('vsPreview2').innerHTML = '📷 Fotoğraf seç';
+        activeVsMode = 'post_challenge';
+        arenaEl.classList.add('single-col');
+        card2El.style.display = 'none';
+        vsOppData = null;
+        document.getElementById('vsRole1Label').textContent = t('vs_challenger_open');
+        actionBtnText.textContent = t('vs_create_challenge');
       }
 
       evaluateVsGpsStatus();
@@ -2276,15 +2381,8 @@
     document.getElementById('vsFile1').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      vsPhoto1Data = await resizeImageToDataUrl(f);
-      document.getElementById('vsPreview1').innerHTML = `<img src="${vsPhoto1Data}" alt="P1" />`;
-    });
-
-    document.getElementById('vsFile2').addEventListener('change', async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      vsPhoto2Data = await resizeImageToDataUrl(f);
-      document.getElementById('vsPreview2').innerHTML = `<img src="${vsPhoto2Data}" alt="P2" />`;
+      vsMyPhotoData = await resizeImageToDataUrl(f);
+      document.getElementById('vsPreview1').innerHTML = `<img src="${vsMyPhotoData}" alt="Me" />`;
     });
 
     function analyzeImageAesthetics(dataUrl) {
@@ -2334,49 +2432,84 @@
       });
     }
 
-    document.getElementById('btnRunAiVs').addEventListener('click', async () => {
-      if (!activeVsCluster) return;
+    document.getElementById('btnRunVsAction').addEventListener('click', async () => {
+      const user = requireSignedInUser();
+      if (!user || !activeVsCluster) return;
+
       if (!vsGpsVerified) {
         showToast(t('vs_gps_need'));
         return;
       }
 
-      const name1 = document.getElementById('vsName1').value.trim();
-      const name2 = document.getElementById('vsName2').value.trim();
-      if (!name1 || !name2 || !vsPhoto1Data || !vsPhoto2Data) {
-        showToast(t('vs_need_photos'));
+      if (!vsMyPhotoData) {
+        showToast(t('vs_need_photo'));
         return;
       }
 
-      const [res1, res2] = await Promise.all([
-        analyzeImageAesthetics(vsPhoto1Data),
-        analyzeImageAesthetics(vsPhoto2Data)
+      /* 1) Bölge Moggeri yok ve açık Challenge yoksa: Challenge başlat (Rakip Bekleniyor) */
+      if (activeVsMode === 'post_challenge') {
+        const pendingRecord = {
+          __type: 'mogger_crown',
+          status: 'pending_challenge',
+          clusterKey: activeVsCluster.clusterKey,
+          venueName: activeVsCluster.name,
+          lat: activeVsCluster.lat,
+          lng: activeVsCluster.lng,
+          challengerUsername: user.username,
+          challengerVerified: Boolean(user.verified),
+          challengerPhoto: vsMyPhotoData,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        areaMoggers[activeVsCluster.clusterKey] = pendingRecord;
+        await persistRowToShared('mogger_' + activeVsCluster.clusterKey, pendingRecord, pendingRecord.updatedAt);
+
+        const resBox = document.getElementById('vsResultBox');
+        resBox.innerHTML = `<strong style="color:var(--accent-2);">🏳️ ${t('vs_challenge_posted')}</strong>`;
+        resBox.classList.add('open');
+        openClusterId = activeVsCluster.id;
+        renderAll(true);
+        return;
+      }
+
+      /* 2) Açık Challenge'a yanıt veya mevcut Bölge Moggeri'ni challenge'lama */
+      if (!vsOppData || !vsOppData.username) return;
+      if (vsOppData.username.toLowerCase() === user.username.toLowerCase()) {
+        showToast(t('vs_same_user'));
+        return;
+      }
+
+      const oppPhoto = vsOppData.photoDataUrl || vsMyPhotoData;
+      const [resMe, resOpp] = await Promise.all([
+        analyzeImageAesthetics(vsMyPhotoData),
+        analyzeImageAesthetics(oppPhoto)
       ]);
 
-      if (res1.psl === res2.psl) res1.psl = Number((res1.psl + 0.05).toFixed(2));
+      if (resMe.psl === resOpp.psl) resMe.psl = Number((resMe.psl + 0.05).toFixed(2));
 
-      const p1Wins = res1.psl > res2.psl;
-      const winnerName = p1Wins ? name1 : name2;
-      const winnerPsl = p1Wins ? res1.psl : res2.psl;
-      const winnerPhoto = p1Wins ? vsPhoto1Data : vsPhoto2Data;
+      const iWin = resMe.psl > resOpp.psl;
+      const winnerName = iWin ? user.username : vsOppData.username;
+      const winnerPsl = iWin ? resMe.psl : resOpp.psl;
+      const winnerPhoto = iWin ? vsMyPhotoData : oppPhoto;
       const winnerProfile = usersMap[winnerName.toLowerCase()];
 
-      document.getElementById('vsCard1').classList.toggle('winner', p1Wins);
-      document.getElementById('vsCard2').classList.toggle('winner', !p1Wins);
+      document.getElementById('vsCard1').classList.toggle('winner', iWin);
+      document.getElementById('vsCard2').classList.toggle('winner', !iWin);
 
-      const prevMogger = getClusterMogger(activeVsCluster);
+      const prevMogger = getCrownedMogger(activeVsCluster);
       const winsCount = prevMogger && prevMogger.name.toLowerCase() === winnerName.toLowerCase()
         ? (prevMogger.wins || 1) + 1
         : 1;
 
       const crownRecord = {
         __type: 'mogger_crown',
+        status: 'crowned',
         clusterKey: activeVsCluster.clusterKey,
         venueName: activeVsCluster.name,
         lat: activeVsCluster.lat,
         lng: activeVsCluster.lng,
         name: winnerName,
-        verified: winnerProfile ? winnerProfile.verified : true,
+        verified: winnerProfile ? Boolean(winnerProfile.verified) : true,
         psl: winnerPsl,
         photoDataUrl: winnerPhoto,
         wins: winsCount,
@@ -2389,11 +2522,11 @@
       const resBox = document.getElementById('vsResultBox');
       resBox.innerHTML = `
         <div style="font-weight:800;font-size:14px;color:var(--gold);margin-bottom:6px;">
-          👑 ${currentLang === 'tr' ? 'Yeni Bölge Moggeri:' : 'New Area Mogger:'} ${escapeHtml(winnerName)} (PSL ${winnerPsl.toFixed(2)})
+          👑 ${currentLang === 'tr' ? 'Bölge Moggeri:' : 'Area Mogger:'} @${escapeHtml(winnerName)} (PSL ${winnerPsl.toFixed(2)})
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
-          <div>${escapeHtml(name1)}: PSL ${res1.psl.toFixed(2)} • Simetri %${res1.sym} • Hat %${res1.sharp}</div>
-          <div>${escapeHtml(name2)}: PSL ${res2.psl.toFixed(2)} • Simetri %${res2.sym} • Hat %${res2.sharp}</div>
+          <div>@${escapeHtml(user.username)}: PSL ${resMe.psl.toFixed(2)} • Simetri %${resMe.sym}</div>
+          <div>@${escapeHtml(vsOppData.username)}: PSL ${resOpp.psl.toFixed(2)} • Simetri %${resOpp.sym}</div>
         </div>
       `;
       resBox.classList.add('open');
@@ -2404,7 +2537,10 @@
 
     function renderMoggersLeaderboard() {
       const el = document.getElementById('moggersContent');
-      const list = Object.values(areaMoggers).sort((a, b) => (b.psl || 0) - (a.psl || 0));
+      const list = Object.values(areaMoggers)
+        .filter(m => m && m.status !== 'pending_challenge' && m.name)
+        .sort((a, b) => (b.psl || 0) - (a.psl || 0));
+
       if (!list.length) {
         el.innerHTML = `<div style="padding:18px 8px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5;">${t('moggers_empty')}</div>`;
         return;
@@ -2416,7 +2552,7 @@
             ${m.photoDataUrl ? `<img class="mogger-avatar" src="${m.photoDataUrl}" alt="" />` : '<span>👑</span>'}
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:13.5px;">
-                ${escapeHtml(m.name)}
+                @${escapeHtml(m.name)}
                 ${m.verified ? `<span class="verified-pill" style="margin-left:4px;">${t('verified_badge')}</span>` : ''}
                 ${getTrustBadgeHtml(m.name)}
               </div>
